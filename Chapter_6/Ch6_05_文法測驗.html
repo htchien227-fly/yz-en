@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch6 文法基礎測驗（10 題標準版）</title>
+<style>
+  :root { --primary:#0f766e; --primary-light:#ccfbf1; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#475569; --success:#059669; --danger:#dc2626; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif; background:var(--bg); color:var(--text); padding:24px 16px 40px; display:flex; justify-content:center; }
+  .container { width:100%; max-width:720px; }
+  .card { background:var(--card); border-radius:16px; padding:24px 22px; box-shadow:0 8px 24px rgba(15,23,42,.08); margin-bottom:16px; }
+  h1 { font-size:1.42rem; color:var(--primary); margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:0.9rem; margin-bottom:12px; }
+  .score-bar { display:flex; justify-content:space-between; align-items:center; background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px 14px; font-weight:700; color:#115e59; font-size:0.94rem; }
+  .audio-settings { display:flex; flex-wrap:wrap; gap:14px; margin-top:11px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:0.86rem; font-weight:600; color:#334155; }
+  .audio-settings label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+  .q-card { background:var(--card); border-radius:14px; padding:19px 21px; box-shadow:0 4px 14px rgba(15,23,42,.05); margin-bottom:15px; border:1.5px solid #e2e8f0; }
+  .q-card.done-correct { border-color:#6ee7b7; }
+  .q-card.done-wrong { border-color:#fca5a5; }
+  .q-num { display:inline-block; background:var(--primary); color:#fff; font-size:0.78rem; font-weight:700; padding:2px 9px; border-radius:999px; margin-bottom:8px; }
+  .q-text { font-family:"Segoe UI","Calibri","Microsoft JhengHei",sans-serif; font-size:1.06rem; font-weight:700; line-height:1.5; margin-bottom:9px; }
+  .q-audio-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:9px; }
+  .audio-btn { border:1.5px solid #0f766e; background:#f0fdfa; color:#0f766e; border-radius:999px; padding:5px 13px; font-size:0.85rem; font-weight:700; cursor:pointer; }
+  .audio-btn:hover { background:var(--primary-light); }
+  .audio-btn.small { margin-top:6px; padding:4px 11px; font-size:0.8rem; }
+  .lock-status { font-size:0.82rem; font-weight:700; color:#b45309; }
+  .lock-status.unlocked { color:#059669; }
+  .hint-box { background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #f59e0b; border-radius:8px; padding:6px 10px; font-size:0.85rem; color:#92400e; margin-bottom:11px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  @media (max-width:520px) { .opts { grid-template-columns:1fr; } }
+  .opts.locked .opt { opacity:0.45; cursor:not-allowed; }
+  .opt { border:1.5px solid #cbd5e1; background:#fff; border-radius:10px; padding:10px 12px; font-size:0.95rem; font-weight:600; text-align:left; cursor:pointer; color:#0f172a; }
+  .opt:hover:not(:disabled) { border-color:var(--primary); background:var(--primary-light); }
+  .opt.correct { border-color:var(--success); background:#d1fae5; color:#065f46; }
+  .opt.wrong { border-color:var(--danger); background:#fee2e2; color:#991b1b; }
+  .exp { margin-top:11px; padding:9px 12px; border-radius:8px; font-size:0.89rem; line-height:1.45; display:none; }
+  .exp.show { display:block; }
+  .exp.ok { background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; }
+  .exp.bad { background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; }
+  .btn-reset { width:100%; background:var(--primary); color:#fff; border:none; border-radius:12px; padding:12px; font-size:1rem; font-weight:700; cursor:pointer; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Ch6 文法基礎測驗（10 題標準版）</h1>
+    <p class="sub">範圍：受格關代・介系詞不可刪・關係副詞（where/when）・複合關代 what・逗點後 which</p>
+    <div class="score-bar">
+      <span id="answeredCount">已作答：0 / 10</span>
+      <span id="scoreText">得分：0 分</span>
+    </div>
+    <div class="audio-settings">
+      <label><input type="checkbox" id="requireListenCheck" checked> 先聽再答（播完題目才解鎖選項）</label>
+      <label><input type="checkbox" id="autoReadFullCheck" checked> 答後自動唸完整正確句</label>
+      <label><input type="checkbox" id="slowCheck"> 慢速 0.8×</label>
+    </div>
+  </div>
+  <div id="quizContainer"></div>
+  <div class="card" style="text-align:center;">
+    <div id="finalMsg" style="font-weight:700; color:#475569; margin-bottom:8px;">完成 10 題後會顯示總評語。</div>
+    <button class="btn-reset" id="resetBtn">重新作答</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q:"The actor ______ Kelly is chatting with ______ from the USA.", hint:"中文單字提示：actor 演員、chat with 和……聊天", opts:["(A) X ; comes","(B) that ; are","(C) who ; come","(D) X ; are"], ans:0, exp:"受格關代可省略（X）；真正的主詞是單數 The actor，動詞選 comes。" },
+  { q:"The movie ______ I watched last Sunday is dull.", hint:"中文單字提示：movie 電影、dull 無聊的", opts:["(A) who","(B) whom","(C) which","(D) what"], ans:2, exp:"先行詞 movie 是「物」，用 which（whom 只指人）。" },
+  { q:"That is a park ______ we just visited yesterday afternoon.", hint:"中文單字提示：park 公園、visit 參觀／造訪", opts:["(A) where","(B) which","(C) when","(D) what"], ans:1, exp:"visited 後面缺受詞（不完整句），要選關代 which，不能選 where。" },
+  { q:"This was the elementary school ______ I studied for six years.", hint:"中文單字提示：elementary school 國小、study 就讀", opts:["(A) which","(B) what","(C) where","(D) who"], ans:2, exp:"I studied for six years 是完整句且句尾無 in，選關係副詞 where。" },
+  { q:"Actor David Piper became tired of talking about the movie ______.", hint:"中文單字提示：tired of 厭倦、famous for 因……聞名", opts:["(A) he is famous","(B) that is famous for","(C) that he is famous","(D) he is famous for"], ans:3, exp:"受格關代可省略，但 be famous for 的介系詞 for 絕不能刪！" },
+  { q:"Do you know ______ makes me happy?", hint:"中文單字提示：make me happy 讓我開心", opts:["(A) that","(B) which","(C) what","(D) X"], ans:2, exp:"前面沒有先行詞，表「讓我開心的事」→ 複合關代 what。" },
+  { q:"A good example is the large signs ______ around the store.", hint:"中文單字提示：sign 招牌／標示、store 商店", opts:["(A) that you'll find","(B) that you'll find them","(C) who you'll find","(D) you'll find it"], ans:0, exp:"關代已經代表 signs，後面不能再多寫 them 或 it。" },
+  { q:"The pants I bought for my son last night ______ too short.", hint:"中文單字提示：pants 長褲（複數）、short 短的", opts:["(A) is","(B) was","(C) be","(D) were"], ans:3, exp:"主詞 The pants 為複數，搭配過去時間 last night → were。" },
+  { q:"He was late for the meeting again, ______ made his boss very angry.", hint:"中文單字提示：late 遲到、meeting 會議、boss 老闆", opts:["(A) that","(B) what","(C) who","(D) which"], ans:3, exp:"逗點後代表前面整件事，絕不可用 that，只能用 which。" },
+  { q:"I still remember the day ______ we first met in the bookstore.", hint:"中文單字提示：remember 記得、bookstore 書店", opts:["(A) which","(B) what","(C) whose","(D) when"], ans:3, exp:"先行詞是時間（the day）＋完整句 we first met → when。" }
+];
+
+let answered = 0, score = 0, speakTimer = null;
+const quizContainer = document.getElementById("quizContainer");
+const answeredCount = document.getElementById("answeredCount");
+const scoreText = document.getElementById("scoreText");
+const finalMsg = document.getElementById("finalMsg");
+const requireListenCheck = document.getElementById("requireListenCheck");
+const autoReadFullCheck = document.getElementById("autoReadFullCheck");
+const slowCheck = document.getElementById("slowCheck");
+
+function canSpeak() { return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined"; }
+function stopSpeak() { if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; } if (canSpeak()) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+function speakText(text, onDone) {
+  stopSpeak(); if (!canSpeak()) { if (onDone) onDone(); return; }
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = slowCheck.checked ? 0.8 : 0.95;
+  let done = false;
+  const finish = () => { if (done) return; done = true; if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; } if (onDone) onDone(); };
+  u.onend = finish; u.onerror = finish; speakTimer = setTimeout(finish, 9000);
+  try { window.speechSynthesis.speak(u); } catch (e) { finish(); }
+}
+function buildBlank(q) { return q.replace(/______/g, ", blank, "); }
+function buildFull(item) {
+  const parts = item.opts[item.ans].replace(/^\([A-D]\)\s*/, "").split(/\s*;\s*/);
+  let i = 0; return item.q.replace(/______/g, () => { const p = parts[i++] || ""; return p === "X" ? "" : p; }).replace(/\s{2,}/g, " ");
+}
+function updateLockUI() {
+  const enforce = requireListenCheck.checked && canSpeak();
+  document.querySelectorAll(".q-card").forEach(c => {
+    if (c.dataset.done) return;
+    const opts = c.querySelector(".opts"), st = c.querySelector(".lock-status");
+    const open = !enforce || c.dataset.listened === "1";
+    opts.classList.toggle("locked", !open);
+    opts.querySelectorAll(".opt").forEach(b => b.disabled = !open);
+    st.classList.toggle("unlocked", open);
+    st.textContent = !canSpeak() ? "（此裝置不支援語音，已直接解鎖）" : !enforce ? "自由作答模式" : open ? "✅ 已解鎖，請作答" : "🔒 請先聽完題目句，選項會自動解鎖";
+  });
+}
+requireListenCheck.addEventListener("change", updateLockUI);
+
+function renderAll() {
+  stopSpeak(); answered = 0; score = 0; updateHeader();
+  finalMsg.textContent = "完成 10 題後會顯示總評語。"; quizContainer.innerHTML = "";
+  QUESTIONS.forEach((item, qi) => {
+    const card = document.createElement("div"); card.className = "q-card";
+    const full = buildFull(item);
+    card.innerHTML = `<span class="q-num">第 ${qi + 1} 題</span><div class="q-text">${item.q}</div><div class="q-audio-bar"><button class="audio-btn play-q" type="button">🔊 聽題目句</button><span class="lock-status"></span></div><div class="hint-box"><strong>💡 ${item.hint}</strong></div><div class="opts"></div><div class="exp"></div>`;
+    const playBtn = card.querySelector(".play-q"), optsDiv = card.querySelector(".opts"), expDiv = card.querySelector(".exp");
+    playBtn.addEventListener("click", () => {
+      playBtn.textContent = "🔊 播放中…";
+      speakText(buildBlank(item.q), () => { playBtn.textContent = "🔊 再聽題目句"; card.dataset.listened = "1"; updateLockUI(); });
+    });
+    item.opts.forEach((txt, oi) => {
+      const btn = document.createElement("button"); btn.className = "opt"; btn.textContent = txt;
+      btn.addEventListener("click", () => {
+        if (card.dataset.done || btn.disabled) return;
+        card.dataset.done = "1"; answered++;
+        optsDiv.classList.remove("locked"); optsDiv.querySelectorAll(".opt").forEach(b => b.disabled = true);
+        const st = card.querySelector(".lock-status"); st.textContent = "已完成作答"; st.classList.add("unlocked");
+        if (oi === item.ans) {
+          score += 10; btn.classList.add("correct"); card.classList.add("done-correct");
+          expDiv.className = "exp show ok"; expDiv.innerHTML = `<div>✅ 答對！解析：${item.exp}</div><div><strong>完整句：</strong>${full}</div><button class="audio-btn small play-full" type="button">🔊 聽完整正確句</button>`;
+        } else {
+          btn.classList.add("wrong"); optsDiv.querySelectorAll(".opt")[item.ans].classList.add("correct"); card.classList.add("done-wrong");
+          expDiv.className = "exp show bad"; expDiv.innerHTML = `<div>❌ 答錯，正解為 ${item.opts[item.ans]}。解析：${item.exp}</div><div><strong>完整句：</strong>${full}</div><button class="audio-btn small play-full" type="button">🔊 聽完整正確句</button>`;
+        }
+        expDiv.querySelector(".play-full").addEventListener("click", () => speakText(full));
+        if (autoReadFullCheck.checked && canSpeak()) speakText(full);
+        updateHeader(); if (answered === QUESTIONS.length) showFinal();
+      });
+      optsDiv.appendChild(btn);
+    });
+    quizContainer.appendChild(card);
+  });
+  updateLockUI();
+}
+function updateHeader() { answeredCount.textContent = `已作答：${answered} / ${QUESTIONS.length}`; scoreText.textContent = `得分：${score} 分`; }
+function showFinal() {
+  finalMsg.textContent = score >= 90 ? `🎉 太棒了！得分 ${score} 分，Chapter Six 核心文法已經非常熟練！`
+    : score >= 70 ? `👍 表現不錯！得分 ${score} 分，再看一次答錯題的解析就完全掌握。`
+    : `💪 得分 ${score} 分，建議先回去看《Ch6_03_文法講義.pdf》第 2 頁地雷區，再挑戰一次！`;
+}
+document.getElementById("resetBtn").addEventListener("click", renderAll);
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter Five 單字 5 秒辨識測驗</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #dbeafe;
+    --accent: #0f766e;
+    --danger: #dc2626;
+    --success: #059669;
+    --warn: #d97706;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+  }
+  .container {
+    width: 100%;
+    max-width: 680px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  h1 {
+    font-size: 1.5rem;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+  .setting-group {
+    margin-bottom: 18px;
+  }
+  .setting-label {
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 8px;
+    display: block;
+    color: #334155;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.92rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-secondary {
+    width: 100%;
+    background: #e2e8f0;
+    color: #0f172a;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .hidden { display: none !important; }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .timer-wrap {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #059669, #d97706, #dc2626);
+    transform-origin: left center;
+    transition: none;
+  }
+  .word-box {
+    text-align: center;
+    padding: 18px 12px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 18px;
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .word-en {
+    font-family: "Segoe UI", "Calibri", sans-serif;
+    font-size: 2.15rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+    min-height: 2.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .word-pos {
+    font-size: 0.95rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 4px;
+    min-height: 1.4rem;
+  }
+  .audio-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .audio-btn {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .audio-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .player-add {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .player-add input {
+    flex: 1;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .player-add button {
+    border: 1.5px solid var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lb-box {
+    margin-top: 16px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .lb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .lb-header h3 {
+    font-size: 0.98rem;
+    color: #0f172a;
+  }
+  .lb-clear {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .lb-row-me td {
+    background: #fef9c3 !important;
+    font-weight: 700;
+  }
+  .new-rec {
+    display: inline-block;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    margin-top: 6px;
+  }
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #334155;
+    align-items: center;
+  }
+  .toggle-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .star-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    background: #fef3c7;
+    color: #b45309;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    height: 22px;
+    line-height: 18px;
+  }
+  .star-tag.invisible {
+    visibility: hidden;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 520px) {
+    .options { grid-template-columns: 1fr; }
+  }
+  .opt-btn {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.3;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .opt-btn.correct {
+    border-color: var(--success);
+    background: #d1fae5;
+    color: #065f46;
+  }
+  .opt-btn.wrong {
+    border-color: var(--danger);
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .feedback {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.96rem;
+    margin-top: 12px;
+    height: 28px;
+    line-height: 28px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .flash-meaning {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .score-big {
+    text-align: center;
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 8px 0 4px;
+  }
+  .score-sub {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  th {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .badge-timeout {
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.78rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .badge-wrong {
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 0.78rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- START SCREEN -->
+  <div id="startScreen" class="card">
+    <h1>Chapter Five 單字 5 秒辨識測驗</h1>
+    <p class="subtitle">題庫：定稿 vocab.csv（共 37 字／片語，其中 22 項為 ★ 手寫重點）</p>
+
+    <div class="setting-group">
+      <span class="setting-label">0. 選擇挑戰選手（PK 排行榜會記在這台裝置）</span>
+      <div class="pill-row" id="playerPills"></div>
+      <div class="player-add">
+        <input type="text" id="newPlayerInput" placeholder="輸入你的海拉魯名號（例：米法、達爾克爾）" maxlength="10">
+        <button type="button" id="addPlayerBtn">＋新增選手</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">1. 選擇測驗模式</span>
+      <div class="pill-row" id="modePills">
+        <button class="pill active" data-mode="quiz">4 選 1 選擇測驗</button>
+        <button class="pill" data-mode="flash">翻卡自測模式</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">2. 每題限時（4 選 1 模式）</span>
+      <div class="pill-row" id="timePills">
+        <button class="pill active" data-time="5000">5.0 秒（預設）</button>
+        <button class="pill" data-time="3000">3.0 秒（進階挑戰）</button>
+        <button class="pill" data-time="0">不限時</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">3. 選擇題庫與題數</span>
+      <div class="pill-row" id="countPills">
+        <button class="pill" data-count="10">10 題</button>
+        <button class="pill active" data-count="20">20 題</button>
+        <button class="pill" data-count="starred">重點字（22 題 ★）</button>
+        <button class="pill" data-count="all">全部（37 題）</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">4. 語音發音設定（內建瀏覽器語音，免連網）</span>
+      <div class="toggle-row">
+        <label><input type="checkbox" id="autoSpeakCheck" checked> 出題時自動發音（唸完才開始倒數）</label>
+        <label><input type="checkbox" id="slowRateCheck"> 預設慢速（0.75×）</label>
+        <label><input type="checkbox" id="sfxCheck" checked> 答題音效（叮／咚）</label>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="startBtn">開始測驗</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="card hidden">
+    <div class="top-bar">
+      <span id="progressText">第 1 / 20 題</span>
+      <span id="timerText">5.0 秒</span>
+    </div>
+    <div class="timer-wrap" id="timerWrap">
+      <div class="timer-bar" id="timerBar"></div>
+    </div>
+
+    <div class="word-box">
+      <div id="starTag" class="star-tag hidden">★ 手寫重點字</div>
+      <div class="word-en" id="wordEn"></div>
+      <div class="word-pos" id="wordPos"></div>
+      <div class="audio-row">
+        <button class="audio-btn" id="speakBtn" type="button">🔊 重聽</button>
+        <button class="audio-btn" id="speakSlowBtn" type="button">🐢 慢速 0.75×</button>
+      </div>
+      <div class="flash-meaning hidden" id="flashMeaning"></div>
+    </div>
+
+    <div class="options" id="optionsBox"></div>
+    <div class="feedback" id="feedbackText"></div>
+
+    <div id="flashControls" class="hidden">
+      <button class="btn-primary" id="revealBtn">顯示中文釋義</button>
+      <div id="flashJudge" class="hidden" style="display:flex; gap:10px; margin-top:8px;">
+        <button class="btn-secondary" id="flashDontKnow" style="background:#fee2e2; color:#991b1b; margin-top:0;">不熟／答錯</button>
+        <button class="btn-secondary" id="flashKnow" style="background:#d1fae5; color:#065f46; margin-top:0;">我會了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen" class="card hidden">
+    <h1>測驗結算</h1>
+    <div class="score-big" id="scoreBig">0 / 0</div>
+    <div class="score-sub" id="scoreSub"></div>
+    <div id="speedBox" style="background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:12px; padding:12px 14px; margin-bottom:16px; text-align:center;">
+      <div id="speedStats" style="font-size:1.05rem; font-weight:800; color:#0f766e;"></div>
+      <div id="speedBadge" style="font-size:0.9rem; font-weight:700; color:#115e59; margin-top:4px;"></div>
+      <div id="newRecBadge" class="new-rec hidden"></div>
+    </div>
+
+    <div class="lb-box hidden" id="leaderboardBox">
+      <div class="lb-header">
+        <h3 id="lbTitle">🏆 單字速戰排行榜（此裝置）</h3>
+        <button type="button" class="lb-clear" id="clearLbBtn">清除紀錄</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>名次</th><th>選手</th><th>最高分</th><th>最快均秒</th></tr>
+        </thead>
+        <tbody id="lbTableBody"></tbody>
+      </table>
+    </div>
+
+    <div id="wrongSection">
+      <h3 style="margin-bottom:6px; color:#b91c1c;">答錯與逾時單字複習清單</h3>
+      <table>
+        <thead>
+          <tr><th>英文</th><th>詞性</th><th>中文釋義</th><th>狀態</th></tr>
+        </thead>
+        <tbody id="wrongTableBody"></tbody>
+      </table>
+    </div>
+
+    <button class="btn-primary hidden" id="retryWrongBtn">只重測答錯／逾時單字</button>
+    <button class="btn-secondary" id="homeBtn">返回設定畫面</button>
+  </div>
+</div>
+
+<script>
+const VOCAB = [
+  {w:"beard", p:"n.", m:"鬍子", s:true},
+  {w:"costume", p:"n.", m:"戲服／服裝", s:true},
+  {w:"besides", p:"prep./adv.", m:"此外（除……之外還有）", s:true},
+  {w:"lid", p:"n.", m:"蓋子", s:true},
+  {w:"deal with", p:"phr.", m:"處理", s:true},
+  {w:"bald", p:"adj.", m:"禿的", s:true},
+  {w:"postcard", p:"n.", m:"明信片", s:true},
+  {w:"envelope", p:"n.", m:"信封", s:true},
+  {w:"integrate into", p:"phr.", m:"融入", s:true},
+  {w:"culture", p:"n.", m:"文化", s:true},
+  {w:"paint", p:"n.", m:"油漆", s:true},
+  {w:"natural", p:"adj.", m:"天然的", s:true},
+  {w:"pollute", p:"v.", m:"汙染", s:true},
+  {w:"product", p:"n.", m:"產品", s:false},
+  {w:"profit", p:"n.", m:"利潤", s:false},
+  {w:"promotion", p:"n.", m:"促銷／晉升", s:false},
+  {w:"message", p:"n.", m:"訊息", s:false},
+  {w:"medicine", p:"n.", m:"藥", s:false},
+  {w:"method", p:"n.", m:"方法", s:false},
+  {w:"opinion", p:"n.", m:"意見", s:false},
+  {w:"pattern", p:"n.", m:"模式／圖案", s:false},
+  {w:"tradition", p:"n.", m:"傳統", s:false},
+  {w:"trade", p:"n./v.", m:"貿易", s:true},
+  {w:"treasure", p:"n.", m:"寶藏", s:true},
+  {w:"unusual", p:"adj.", m:"不尋常的", s:true},
+  {w:"lollipop", p:"n.", m:"棒棒糖", s:false},
+  {w:"mail carrier", p:"n.", m:"郵差", s:true},
+  {w:"package", p:"n.", m:"包裹", s:true},
+  {w:"sign", p:"v.", m:"簽收／簽名", s:true},
+  {w:"knowledge", p:"n.", m:"知識", s:false},
+  {w:"center", p:"n.", m:"中心", s:false},
+  {w:"amazing", p:"adj.", m:"令人驚訝的", s:false},
+  {w:"wise", p:"adj.", m:"明智的", s:false},
+  {w:"hobby", p:"n.", m:"嗜好", s:false},
+  {w:"be known for", p:"phr.", m:"以……聞名（接事物）", s:true},
+  {w:"be known as", p:"phr.", m:"以……聞名（接身分）", s:true},
+  {w:"be known to", p:"phr.", m:"為……所知（接對象）", s:true}
+];
+
+const PLAYERS_KEY = "yz_en_ch5_players_v3";
+const SCORES_KEY = "yz_en_ch5_scores_v2";
+
+function getBoardKey() {
+  const countLabel = countSetting === "all" ? "37題" : countSetting === "starred" ? "22題★" : `${countSetting}題`;
+  const timeLabel = timeLimitMs === 0 ? "不限時" : `${(timeLimitMs / 1000).toFixed(1)}秒`;
+  return `${countLabel}_${timeLabel}`;
+}
+
+function getBoardLabel() {
+  const countLabel = countSetting === "all" ? "全部 37 題" : countSetting === "starred" ? "重點 22 題 ★" : `${countSetting} 題`;
+  const timeLabel = timeLimitMs === 0 ? "不限時" : `${(timeLimitMs / 1000).toFixed(1)} 秒`;
+  return `${countLabel}｜${timeLabel}`;
+}
+
+function loadPlayers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PLAYERS_KEY));
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+  } catch (e) {}
+  return ["🗡️ 林克", "👑 薩爾達", "🌿 呀哈哈", "🐗 加儂"];
+}
+
+function savePlayers(list) {
+  try { localStorage.setItem(PLAYERS_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+function loadScores() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SCORES_KEY));
+    if (saved && typeof saved === "object") return saved;
+  } catch (e) {}
+  return {};
+}
+
+function saveScores(obj) {
+  try { localStorage.setItem(SCORES_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+
+let players = loadPlayers();
+let currentPlayer = players[0];
+
+const playerPills = document.getElementById("playerPills");
+const newPlayerInput = document.getElementById("newPlayerInput");
+
+function renderPlayerPills() {
+  playerPills.innerHTML = "";
+  players.forEach(name => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `pill ${name === currentPlayer ? "active" : ""}`;
+    btn.textContent = name;
+    btn.addEventListener("click", () => {
+      currentPlayer = name;
+      renderPlayerPills();
+      if (typeof playSfx === "function") playSfx("correct");
+    });
+    playerPills.appendChild(btn);
+  });
+}
+
+document.getElementById("addPlayerBtn").addEventListener("click", () => {
+  const name = newPlayerInput.value.trim();
+  if (!name) return;
+  if (!players.includes(name)) {
+    players.push(name);
+    savePlayers(players);
+  }
+  currentPlayer = name;
+  newPlayerInput.value = "";
+  renderPlayerPills();
+});
+
+newPlayerInput.addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("addPlayerBtn").click();
+});
+
+document.getElementById("clearLbBtn").addEventListener("click", () => {
+  const label = getBoardLabel();
+  if (!confirm(`確定要清除「${label}」的排行榜紀錄嗎？`)) return;
+  const allBoards = loadScores();
+  delete allBoards[getBoardKey()];
+  saveScores(allBoards);
+  document.getElementById("leaderboardBox").classList.add("hidden");
+});
+
+renderPlayerPills();
+
+let timeLimitMs = 5000;
+let mode = "quiz";
+let countSetting = "20";
+let queue = [];
+let idx = 0;
+let correctCount = 0;
+let wrongList = [];
+let timerId = null;
+let rafId = null;
+let deadline = 0;
+let questionStartTime = 0;
+let responseTimes = [];
+let correctTimes = [];
+let locked = false;
+
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("resultScreen");
+const progressText = document.getElementById("progressText");
+const timerText = document.getElementById("timerText");
+const timerWrap = document.getElementById("timerWrap");
+const timerBar = document.getElementById("timerBar");
+const starTag = document.getElementById("starTag");
+const wordEn = document.getElementById("wordEn");
+const wordPos = document.getElementById("wordPos");
+const flashMeaning = document.getElementById("flashMeaning");
+const optionsBox = document.getElementById("optionsBox");
+const feedbackText = document.getElementById("feedbackText");
+const flashControls = document.getElementById("flashControls");
+const revealBtn = document.getElementById("revealBtn");
+const flashJudge = document.getElementById("flashJudge");
+const autoSpeakCheck = document.getElementById("autoSpeakCheck");
+const slowRateCheck = document.getElementById("slowRateCheck");
+const sfxCheck = document.getElementById("sfxCheck");
+const speakBtn = document.getElementById("speakBtn");
+const speakSlowBtn = document.getElementById("speakSlowBtn");
+
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    try { audioCtx.resume(); } catch (e) {}
+  }
+  return audioCtx;
+}
+
+function playTone(freq, startOffset, duration, type, volume) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+function playSweep(fStart, fEnd, startOffset, duration, type, volume) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(fStart, now);
+  osc.frequency.exponentialRampToValueAtTime(fEnd, now + duration);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+function getHeroProfile() {
+  if (currentPlayer.includes("薩爾達")) return "zelda";
+  if (currentPlayer.includes("呀哈哈")) return "korok";
+  if (currentPlayer.includes("加儂")) return "ganon";
+  return "link";
+}
+
+function playSfx(kind) {
+  if (!sfxCheck.checked) return;
+  const hero = getHeroProfile();
+
+  if (kind === "correct") {
+    if (hero === "zelda") {
+      // Gentle harp arpeggio
+      playTone(523.25, 0, 0.22, "triangle", 0.16);
+      playTone(783.99, 0.055, 0.24, "triangle", 0.16);
+      playTone(987.77, 0.11, 0.26, "triangle", 0.16);
+      playTone(1318.5, 0.165, 0.32, "sine", 0.15);
+    } else if (hero === "korok") {
+      // Cute bouncy "boing-ding!"
+      playSweep(520, 880, 0, 0.09, "sine", 0.20);
+      playSweep(740, 1240, 0.085, 0.11, "triangle", 0.18);
+    } else if (hero === "ganon") {
+      // Bold low-boss chime
+      playTone(146.83, 0, 0.18, "sawtooth", 0.10);
+      playTone(220.0, 0.08, 0.24, "triangle", 0.22);
+      playTone(293.66, 0.14, 0.28, "triangle", 0.18);
+    } else {
+      // Link: crisp bright rupee ding
+      playTone(987.77, 0, 0.11, "sine", 0.22);
+      playTone(1318.5, 0.065, 0.22, "sine", 0.22);
+    }
+  } else if (kind === "wrong") {
+    if (hero === "korok") {
+      playSweep(420, 190, 0, 0.16, "triangle", 0.18);
+    } else if (hero === "ganon") {
+      playTone(130.81, 0, 0.18, "sawtooth", 0.11);
+      playTone(98.0, 0.12, 0.26, "sawtooth", 0.10);
+    } else if (hero === "zelda") {
+      playTone(392.0, 0, 0.16, "triangle", 0.14);
+      playTone(329.63, 0.12, 0.22, "triangle", 0.12);
+    } else {
+      playTone(220, 0, 0.14, "triangle", 0.20);
+      playTone(164.8, 0.11, 0.20, "triangle", 0.18);
+    }
+  } else if (kind === "timeout") {
+    playTone(392, 0, 0.13, "triangle", 0.18);
+    playTone(293.7, 0.11, 0.22, "triangle", 0.18);
+  } else if (kind === "fanfare") {
+    if (hero === "zelda") {
+      playTone(587.33, 0, 0.16, "triangle", 0.16);
+      playTone(783.99, 0.12, 0.16, "triangle", 0.16);
+      playTone(1046.5, 0.24, 0.18, "triangle", 0.16);
+      playTone(1567.98, 0.36, 0.42, "sine", 0.18);
+    } else if (hero === "korok") {
+      playSweep(480, 720, 0, 0.08, "sine", 0.18);
+      playSweep(600, 900, 0.09, 0.08, "sine", 0.18);
+      playSweep(760, 1320, 0.18, 0.16, "triangle", 0.20);
+      playSweep(980, 1560, 0.30, 0.22, "sine", 0.18);
+    } else if (hero === "ganon") {
+      playTone(146.83, 0, 0.15, "sawtooth", 0.10);
+      playTone(174.61, 0.14, 0.15, "sawtooth", 0.10);
+      playTone(220.0, 0.28, 0.18, "sawtooth", 0.10);
+      playTone(293.66, 0.42, 0.42, "triangle", 0.22);
+    } else {
+      playTone(523.25, 0, 0.11, "sine", 0.18);
+      playTone(659.25, 0.10, 0.11, "sine", 0.18);
+      playTone(783.99, 0.20, 0.11, "sine", 0.18);
+      playTone(1046.5, 0.30, 0.32, "sine", 0.22);
+    }
+  }
+}
+
+let speakFallbackTimer = null;
+
+function canSpeak() {
+  return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+}
+
+function stopSpeak() {
+  if (speakFallbackTimer) { clearTimeout(speakFallbackTimer); speakFallbackTimer = null; }
+  if (canSpeak()) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
+function speakWord(text, rate, onDone) {
+  stopSpeak();
+  if (!canSpeak()) {
+    if (onDone) onDone();
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";
+  utter.rate = rate;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (speakFallbackTimer) { clearTimeout(speakFallbackTimer); speakFallbackTimer = null; }
+    if (onDone) onDone();
+  };
+  utter.onend = finish;
+  utter.onerror = finish;
+  // Safe fallback in case a browser doesn't fire onend
+  speakFallbackTimer = setTimeout(finish, 3200);
+  try {
+    window.speechSynthesis.speak(utter);
+  } catch (e) {
+    finish();
+  }
+}
+
+speakBtn.addEventListener("click", () => {
+  if (queue[idx]) speakWord(queue[idx].w, 1.0);
+});
+
+speakSlowBtn.addEventListener("click", () => {
+  if (queue[idx]) speakWord(queue[idx].w, 0.75);
+});
+
+document.querySelectorAll("#modePills .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modePills .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    mode = btn.dataset.mode;
+  });
+});
+
+document.querySelectorAll("#timePills .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#timePills .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    timeLimitMs = Number(btn.dataset.time);
+  });
+});
+
+document.querySelectorAll("#countPills .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#countPills .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    countSetting = btn.dataset.count;
+  });
+});
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  getAudioCtx();
+  let pool = countSetting === "starred" ? VOCAB.filter(v => v.s) : [...VOCAB];
+  shuffle(pool);
+  if (countSetting === "10") pool = pool.slice(0, 10);
+  if (countSetting === "20") pool = pool.slice(0, 20);
+  startSession(pool);
+});
+
+document.getElementById("retryWrongBtn").addEventListener("click", () => {
+  const pool = wrongList.map(item => item.v);
+  shuffle(pool);
+  startSession(pool);
+});
+
+document.getElementById("homeBtn").addEventListener("click", () => {
+  stopTimers();
+  resultScreen.classList.add("hidden");
+  quizScreen.classList.add("hidden");
+  startScreen.classList.remove("hidden");
+});
+
+revealBtn.addEventListener("click", () => {
+  stopTimers();
+  flashMeaning.classList.remove("hidden");
+  revealBtn.classList.add("hidden");
+  flashJudge.classList.remove("hidden");
+});
+
+document.getElementById("flashKnow").addEventListener("click", () => {
+  correctCount++;
+  nextQuestion();
+});
+
+document.getElementById("flashDontKnow").addEventListener("click", () => {
+  wrongList.push({ v: queue[idx], reason: "不熟" });
+  nextQuestion();
+});
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function stopTimers() {
+  if (timerId) { clearTimeout(timerId); timerId = null; }
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  stopSpeak();
+}
+
+function startSession(pool) {
+  stopTimers();
+  queue = pool;
+  idx = 0;
+  correctCount = 0;
+  wrongList = [];
+  responseTimes = [];
+  correctTimes = [];
+  startScreen.classList.add("hidden");
+  resultScreen.classList.add("hidden");
+  quizScreen.classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  stopTimers();
+  locked = false;
+  const current = queue[idx];
+  progressText.textContent = `第 ${idx + 1} / ${queue.length} 題`;
+  wordEn.textContent = current.w;
+  wordPos.textContent = current.p;
+  starTag.classList.remove("hidden");
+  starTag.classList.toggle("invisible", !current.s);
+  feedbackText.textContent = "";
+  flashMeaning.textContent = current.m;
+  flashMeaning.classList.add("hidden");
+
+  if (mode === "quiz") {
+    const showTimer = timeLimitMs > 0;
+    timerWrap.classList.toggle("hidden", !showTimer);
+    timerText.classList.toggle("hidden", !showTimer);
+    optionsBox.classList.remove("hidden");
+    flashControls.classList.add("hidden");
+    buildOptions(current);
+    questionStartTime = performance.now();
+    const rate = slowRateCheck.checked ? 0.75 : 1.0;
+    if (autoSpeakCheck.checked && canSpeak()) {
+      if (showTimer) {
+        timerBar.style.transform = "scaleX(1)";
+        timerText.textContent = "🔊 唸完開始倒數";
+      }
+      speakWord(current.w, rate, () => {
+        if (locked || queue[idx] !== current) return;
+        questionStartTime = performance.now();
+        if (showTimer) startCountdown(current);
+      });
+    } else if (showTimer) {
+      startCountdown(current);
+    }
+  } else {
+    timerWrap.classList.add("hidden");
+    timerText.classList.add("hidden");
+    optionsBox.classList.add("hidden");
+    flashControls.classList.remove("hidden");
+    revealBtn.classList.remove("hidden");
+    flashJudge.classList.add("hidden");
+    if (autoSpeakCheck.checked && canSpeak()) {
+      const rate = slowRateCheck.checked ? 0.75 : 1.0;
+      speakWord(current.w, rate);
+    }
+  }
+}
+
+function buildOptions(current) {
+  optionsBox.innerHTML = "";
+  const distractors = VOCAB.filter(v => v.w !== current.w);
+  shuffle(distractors);
+  const choices = [current, ...distractors.slice(0, 3)];
+  shuffle(choices);
+
+  choices.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = c.m;
+    btn.addEventListener("click", () => handleAnswer(btn, c, current));
+    optionsBox.appendChild(btn);
+  });
+}
+
+function startCountdown(current) {
+  deadline = performance.now() + timeLimitMs;
+  timerBar.style.transform = "scaleX(1)";
+  timerText.textContent = `${(timeLimitMs / 1000).toFixed(1)} 秒`;
+
+  function tick(now) {
+    const remain = Math.max(0, deadline - now);
+    const ratio = remain / timeLimitMs;
+    timerBar.style.transform = `scaleX(${ratio})`;
+    timerText.textContent = `${(remain / 1000).toFixed(1)} 秒`;
+    if (remain > 0 && !locked) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+  rafId = requestAnimationFrame(tick);
+
+  timerId = setTimeout(() => {
+    if (locked) return;
+    locked = true;
+    responseTimes.push(timeLimitMs / 1000);
+    playSfx("timeout");
+    timerBar.style.transform = "scaleX(0)";
+    timerText.textContent = "0.0 秒";
+    wrongList.push({ v: current, reason: "逾時" });
+    revealCorrectButton(current);
+    feedbackText.style.color = "#d97706";
+    feedbackText.textContent = `逾時！正確答案：${current.m}`;
+    setTimeout(nextQuestion, 850);
+  }, timeLimitMs);
+}
+
+function handleAnswer(clickedBtn, chosen, current) {
+  if (locked) return;
+  locked = true;
+  stopTimers();
+  const elapsedSec = questionStartTime > 0 ? Math.max(0.1, (performance.now() - questionStartTime) / 1000) : 0;
+  responseTimes.push(elapsedSec);
+  document.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+
+  if (chosen.w === current.w) {
+    correctCount++;
+    correctTimes.push(elapsedSec);
+    playSfx("correct");
+    clickedBtn.classList.add("correct");
+    feedbackText.style.color = "#059669";
+    feedbackText.textContent = "答對！";
+  } else {
+    playSfx("wrong");
+    clickedBtn.classList.add("wrong");
+    revealCorrectButton(current);
+    wrongList.push({ v: current, reason: "答錯" });
+    feedbackText.style.color = "#dc2626";
+    feedbackText.textContent = `答錯，正確答案：${current.m}`;
+  }
+  setTimeout(nextQuestion, 750);
+}
+
+function revealCorrectButton(current) {
+  document.querySelectorAll(".opt-btn").forEach(b => {
+    b.disabled = true;
+    if (b.textContent === current.m) b.classList.add("correct");
+  });
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx >= queue.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  stopTimers();
+  quizScreen.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+
+  const total = queue.length;
+  const pct = Math.round((correctCount / total) * 100);
+  document.getElementById("scoreBig").textContent = `${correctCount} / ${total}`;
+  document.getElementById("scoreSub").textContent = `挑戰選手：${currentPlayer}　｜　正確率 ${pct}%　｜　答錯／逾時 ${wrongList.length} 題`;
+
+  const speedBox = document.getElementById("speedBox");
+  const speedStats = document.getElementById("speedStats");
+  const speedBadge = document.getElementById("speedBadge");
+  const newRecBadge = document.getElementById("newRecBadge");
+  const lbBox = document.getElementById("leaderboardBox");
+  const lbBody = document.getElementById("lbTableBody");
+  newRecBadge.classList.add("hidden");
+
+  if (mode === "quiz" && responseTimes.length > 0) {
+    speedBox.classList.remove("hidden");
+    const avg = responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length;
+    const avgFixed = Number(avg.toFixed(2));
+    const fastest = correctTimes.length > 0 ? Math.min(...correctTimes).toFixed(2) : "—";
+    speedStats.textContent = `⏱ 平均答題：${avg.toFixed(2)} 秒／題　｜　最快答對：${fastest} 秒`;
+    if (avg < 1.8 && pct >= 80) {
+      speedBadge.textContent = "⚡ 閃電反應王！又快又準！";
+    } else if (avg < 2.8) {
+      speedBadge.textContent = "🚀 反應超快！節奏非常好！";
+    } else if (avg < 4.0) {
+      speedBadge.textContent = "👍 節奏很穩！再多練幾次就能破 2.8 秒！";
+    } else {
+      speedBadge.textContent = "💪 穩紮穩打！熟練後速度會越來越快！";
+    }
+
+    // Update local PK leaderboard (grouped by question count + time limit for fair PK)
+    const boardKey = getBoardKey();
+    const boardLabel = getBoardLabel();
+    document.getElementById("lbTitle").textContent = `🏆 單字速戰排行榜（${boardLabel}）`;
+    const allBoards = loadScores();
+    const scores = (allBoards[boardKey] && typeof allBoards[boardKey] === "object") ? allBoards[boardKey] : {};
+    const prev = scores[currentPlayer];
+    const isBetter = !prev || pct > prev.pct || (pct === prev.pct && avgFixed < prev.avg);
+    if (isBetter) {
+      scores[currentPlayer] = { pct, correct: correctCount, total, avg: avgFixed };
+      allBoards[boardKey] = scores;
+      saveScores(allBoards);
+      newRecBadge.textContent = prev ? `🎉 ${currentPlayer} 刷新本場紀錄！` : `✨ ${currentPlayer} 本場首次上榜！`;
+      newRecBadge.classList.remove("hidden");
+      playSfx("fanfare");
+    }
+
+    const ranking = Object.entries(scores)
+      .map(([name, rec]) => ({ name, ...rec }))
+      .sort((a, b) => (b.pct - a.pct) || (a.avg - b.avg));
+
+    if (ranking.length > 0) {
+      lbBox.classList.remove("hidden");
+      lbBody.innerHTML = "";
+      ranking.forEach((r, i) => {
+        const tr = document.createElement("tr");
+        if (r.name === currentPlayer) tr.className = "lb-row-me";
+        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+        tr.innerHTML = `<td>${medal}</td><td>${r.name}</td><td>${r.correct}/${r.total} (${r.pct}%)</td><td>${r.avg.toFixed(2)} 秒</td>`;
+        lbBody.appendChild(tr);
+      });
+    }
+  } else {
+    speedBox.classList.add("hidden");
+    lbBox.classList.add("hidden");
+  }
+
+  const tbody = document.getElementById("wrongTableBody");
+  tbody.innerHTML = "";
+  const wrongSection = document.getElementById("wrongSection");
+  const retryBtn = document.getElementById("retryWrongBtn");
+
+  if (wrongList.length === 0) {
+    wrongSection.classList.add("hidden");
+    retryBtn.classList.add("hidden");
+  } else {
+    wrongSection.classList.remove("hidden");
+    retryBtn.classList.remove("hidden");
+    wrongList.forEach(item => {
+      const tr = document.createElement("tr");
+      const badgeClass = item.reason === "逾時" ? "badge-timeout" : "badge-wrong";
+      tr.innerHTML = `<td><strong>${item.v.w}</strong></td><td><em>${item.v.p}</em></td><td>${item.v.m}</td><td><span class="${badgeClass}">${item.reason}</span></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+}
+</script>
+</body>
+</html>

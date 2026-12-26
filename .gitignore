@@ -1,0 +1,13 @@
+# 絕對不上傳原始課本相片、底稿、舊檔與設定
+**/raw/
+**/src/
+**/old/
+gemini.md
+GEMINI.md
+dashboard/apps_script.gs
+dashboard/setup_guide.md
+*.jpg
+*.jpeg
+*.png
+*.csv
+*.md

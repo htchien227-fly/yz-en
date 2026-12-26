@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter Five 文法基礎測驗（10 題標準版）</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-light: #ccfbf1;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --success: #059669;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 16px 40px;
+    display: flex;
+    justify-content: center;
+  }
+  .container { width: 100%; max-width: 720px; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 26px 24px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 1.45rem;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 14px;
+  }
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    color: #115e59;
+    font-size: 0.95rem;
+  }
+  .audio-settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #334155;
+    align-items: center;
+  }
+  .audio-settings label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .q-audio-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .audio-btn {
+    border: 1.5px solid #0f766e;
+    background: #f0fdfa;
+    color: #0f766e;
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .audio-btn:hover {
+    background: var(--primary-light);
+  }
+  .audio-btn.small {
+    margin-top: 7px;
+    padding: 4px 11px;
+    font-size: 0.82rem;
+  }
+  .lock-status {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #b45309;
+  }
+  .lock-status.unlocked {
+    color: #059669;
+  }
+  .opts.locked .opt {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .q-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    margin-bottom: 16px;
+    border: 1.5px solid #e2e8f0;
+  }
+  .q-card.done-correct { border-color: #6ee7b7; }
+  .q-card.done-wrong { border-color: #fca5a5; }
+  .q-num {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-family: "Segoe UI", "Calibri", "Microsoft JhengHei", sans-serif;
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    color: #0f172a;
+  }
+  .hint-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.86rem;
+    color: #92400e;
+    margin-bottom: 12px;
+  }
+  .hint-box strong { color: #78350f; }
+  .opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  @media (max-width: 520px) {
+    .opts { grid-template-columns: 1fr; }
+  }
+  .opt {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    color: #0f172a;
+    transition: all 0.12s;
+  }
+  .opt:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .opt.correct {
+    border-color: var(--success);
+    background: #d1fae5;
+    color: #065f46;
+  }
+  .opt.wrong {
+    border-color: var(--danger);
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .exp {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    display: none;
+  }
+  .exp.show { display: block; }
+  .exp.ok { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .exp.bad { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+  .btn-reset {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn-reset:hover { opacity: 0.92; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Chapter Five 文法基礎測驗（10 題標準版）</h1>
+    <p class="sub">範圍：介系詞片語（with/in/by/on/from）・關係代名詞（who/which/that/whose）・that 限制・會考陷阱</p>
+    <div class="score-bar">
+      <span id="answeredCount">已作答：0 / 10</span>
+      <span id="scoreText">得分：0 分</span>
+    </div>
+    <div class="audio-settings">
+      <label><input type="checkbox" id="requireListenCheck" checked> 先聽再答（播完題目才解鎖選項）</label>
+      <label><input type="checkbox" id="autoReadFullCheck" checked> 答後自動唸完整正確句</label>
+      <label><input type="checkbox" id="slowCheck"> 慢速 0.8×</label>
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <div class="card" style="text-align:center;">
+    <div id="finalMsg" style="font-weight:700; color:#475569; margin-bottom:8px;">完成 10 題後會顯示總評語。</div>
+    <button class="btn-reset" id="resetBtn">重新作答</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Here comes a police officer ______ a motorcycle. Let's ask him to help us.",
+    hint: "中文單字提示：police officer 警察、motorcycle 機車、help 幫助",
+    opts: ["(A) by", "(B) with", "(C) in", "(D) on"],
+    ans: 3,
+    exp: "後面有冠詞 a motorcycle，所以要填 on；by 必須直接接交通工具不加冠詞（by motorcycle）。"
+  },
+  {
+    q: "Do you know the girl ______ a pink dress and the one ______ sunglasses?",
+    hint: "中文單字提示：pink dress 粉紅洋裝、sunglasses 太陽眼鏡",
+    opts: ["(A) in ; with", "(B) on ; in", "(C) with ; in", "(D) in ; on"],
+    ans: 0,
+    exp: "in ＋顏色／服飾（in a pink dress）；with ＋配件／特徵（with sunglasses）。"
+  },
+  {
+    q: "Wearing a helmet can keep our head ______ getting hurt.",
+    hint: "中文單字提示：helmet 安全帽、keep 保持/防止、hurt 受傷",
+    opts: ["(A) to", "(B) from", "(C) for", "(D) at"],
+    ans: 1,
+    exp: "固定搭配 keep A from V-ing，意思是「防止／避免 A 發生某事」。"
+  },
+  {
+    q: "We just saw a man and a dog ______ passed by the post office this morning.",
+    hint: "中文單字提示：passed by 經過、post office 郵局",
+    opts: ["(A) they", "(B) which", "(C) that", "(D) who"],
+    ans: 2,
+    exp: "先行詞「a man and a dog」同時包含「人＋動物」，關係代名詞只能用 that。"
+  },
+  {
+    q: "Mom decided to buy the sports car ______ paint is red.",
+    hint: "中文單字提示：decide 決定、sports car 跑車、paint 油漆／烤漆",
+    opts: ["(A) that", "(B) which", "(C) whose", "(D) who"],
+    ans: 2,
+    exp: "挖空後面直接是名詞 paint（前面沒有 a/an/the 冠詞），表達「它的油漆」，必須用所有格關代 whose。"
+  },
+  {
+    q: "The Louvre, ______ many visitors around the world, has a lot of works of art.",
+    hint: "中文單字提示：Louvre 羅浮宮、visitor 遊客、interest 吸引、works of art 藝術品",
+    opts: ["(A) which is interested", "(B) which interests", "(C) that interests", "(D) where interests"],
+    ans: 1,
+    exp: "逗點後（非限定用法）不可用 that；羅浮宮「吸引」遊客是主動語態，選 which interests。"
+  },
+  {
+    q: "At dinner time, I often tell Mom everything ______ happened at school.",
+    hint: "中文單字提示：dinner time 晚餐時間、everything 所有事、happen 發生",
+    opts: ["(A) what", "(B) which", "(C) that", "(D) who"],
+    ans: 2,
+    exp: "先行詞是複合不定代名詞 everything，關係代名詞只能用 that。"
+  },
+  {
+    q: "Sean likes this DVD very much. He has watched it ______.",
+    hint: "中文單字提示：watch 觀看、dozen 一打（十二）",
+    opts: ["(A) a dozen of times", "(B) dozens times", "(C) a dozen times", "(D) dozen of times"],
+    ans: 2,
+    exp: "dozen 前面有 a 或明確數字時，不加 s 也不加 of，正確寫法為 a dozen times（數十次才寫 dozens of times）。"
+  },
+  {
+    q: "Not only the students but also the teacher ______ interested in the book.",
+    hint: "中文單字提示：not only...but also... 不但……而且……、interested 有興趣的",
+    opts: ["(A) feel", "(B) feels", "(C) feeling", "(D) to feel"],
+    ans: 1,
+    exp: "not only A but also B 動詞看靠近它的 B（the teacher 單數），所以用 feels。"
+  },
+  {
+    q: "Mao-Kong is known ______ its cable cars, and Jay is famous ______ a singer.",
+    hint: "中文單字提示：Mao-Kong 貓空、cable car 纜車、famous 有名的、singer 歌手",
+    opts: ["(A) for ; as", "(B) as ; for", "(C) to ; as", "(D) for ; to"],
+    ans: 0,
+    exp: "be known for ＋特色／事物（纜車）；be famous as ＋身分／職稱（歌手）。"
+  }
+];
+
+let answered = 0;
+let score = 0;
+let speakFallbackTimer = null;
+const quizContainer = document.getElementById("quizContainer");
+const answeredCount = document.getElementById("answeredCount");
+const scoreText = document.getElementById("scoreText");
+const finalMsg = document.getElementById("finalMsg");
+const requireListenCheck = document.getElementById("requireListenCheck");
+const autoReadFullCheck = document.getElementById("autoReadFullCheck");
+const slowCheck = document.getElementById("slowCheck");
+
+function canSpeak() {
+  return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+}
+
+function stopSpeak() {
+  if (speakFallbackTimer) { clearTimeout(speakFallbackTimer); speakFallbackTimer = null; }
+  if (canSpeak()) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
+function speakText(text, onDone) {
+  stopSpeak();
+  if (!canSpeak()) {
+    if (onDone) onDone();
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";
+  utter.rate = slowCheck.checked ? 0.8 : 0.95;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (speakFallbackTimer) { clearTimeout(speakFallbackTimer); speakFallbackTimer = null; }
+    if (onDone) onDone();
+  };
+  utter.onend = finish;
+  utter.onerror = finish;
+  speakFallbackTimer = setTimeout(finish, 9000);
+  try {
+    window.speechSynthesis.speak(utter);
+  } catch (e) {
+    finish();
+  }
+}
+
+function buildBlankSpoken(q) {
+  return q.replace(/______/g, ", blank, ");
+}
+
+function buildFullSpoken(item) {
+  const raw = item.opts[item.ans].replace(/^\([A-D]\)\s*/, "");
+  const parts = raw.split(/\s*;\s*/);
+  let i = 0;
+  return item.q.replace(/______/g, () => parts[i++] || raw);
+}
+
+function updateLockUI() {
+  const enforce = requireListenCheck.checked && canSpeak();
+  document.querySelectorAll(".q-card").forEach(card => {
+    if (card.dataset.done) return;
+    const optsDiv = card.querySelector(".opts");
+    const status = card.querySelector(".lock-status");
+    const unlocked = !enforce || card.dataset.listened === "1";
+    optsDiv.classList.toggle("locked", !unlocked);
+    optsDiv.querySelectorAll(".opt").forEach(b => { b.disabled = !unlocked; });
+    if (!canSpeak()) {
+      status.textContent = "（此裝置不支援語音，已直接解鎖）";
+      status.classList.add("unlocked");
+    } else if (!enforce) {
+      status.textContent = "自由作答模式（可隨時點播放）";
+      status.classList.add("unlocked");
+    } else if (unlocked) {
+      status.textContent = "✅ 已解鎖，請作答";
+      status.classList.add("unlocked");
+    } else {
+      status.textContent = "🔒 請先聽完題目句，選項會自動解鎖";
+      status.classList.remove("unlocked");
+    }
+  });
+}
+
+requireListenCheck.addEventListener("change", updateLockUI);
+
+function renderAll() {
+  stopSpeak();
+  answered = 0;
+  score = 0;
+  updateHeader();
+  finalMsg.textContent = "完成 10 題後會顯示總評語。";
+  quizContainer.innerHTML = "";
+
+  QUESTIONS.forEach((item, qi) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+    const fullSentence = buildFullSpoken(item);
+    card.innerHTML = `
+      <span class="q-num">第 ${qi + 1} 題</span>
+      <div class="q-text">${item.q}</div>
+      <div class="q-audio-bar">
+        <button class="audio-btn play-q" type="button">🔊 聽題目句</button>
+        <span class="lock-status"></span>
+      </div>
+      <div class="hint-box"><strong>💡 ${item.hint}</strong></div>
+      <div class="opts"></div>
+      <div class="exp"></div>
+    `;
+    const playBtn = card.querySelector(".play-q");
+    const optsDiv = card.querySelector(".opts");
+    const expDiv = card.querySelector(".exp");
+
+    playBtn.addEventListener("click", () => {
+      playBtn.textContent = "🔊 播放中…";
+      speakText(buildBlankSpoken(item.q), () => {
+        playBtn.textContent = "🔊 再聽題目句";
+        card.dataset.listened = "1";
+        updateLockUI();
+      });
+    });
+
+    item.opts.forEach((optText, oi) => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.textContent = optText;
+      btn.addEventListener("click", () => {
+        if (card.dataset.done || btn.disabled) return;
+        card.dataset.done = "1";
+        answered++;
+        optsDiv.classList.remove("locked");
+        optsDiv.querySelectorAll(".opt").forEach(b => b.disabled = true);
+        const status = card.querySelector(".lock-status");
+        status.textContent = "已完成作答";
+        status.classList.add("unlocked");
+
+        if (oi === item.ans) {
+          score += 10;
+          btn.classList.add("correct");
+          card.classList.add("done-correct");
+          expDiv.className = "exp show ok";
+          expDiv.innerHTML = `<div>✅ 答對！解析：${item.exp}</div><div><strong>完整句：</strong>${fullSentence}</div><button class="audio-btn small play-full" type="button">🔊 聽完整正確句</button>`;
+        } else {
+          btn.classList.add("wrong");
+          optsDiv.querySelectorAll(".opt")[item.ans].classList.add("correct");
+          card.classList.add("done-wrong");
+          expDiv.className = "exp show bad";
+          expDiv.innerHTML = `<div>❌ 答錯，正解為 ${item.opts[item.ans]}。解析：${item.exp}</div><div><strong>完整句：</strong>${fullSentence}</div><button class="audio-btn small play-full" type="button">🔊 聽完整正確句</button>`;
+        }
+
+        const playFullBtn = expDiv.querySelector(".play-full");
+        playFullBtn.addEventListener("click", () => speakText(fullSentence));
+        if (autoReadFullCheck.checked && canSpeak()) {
+          speakText(fullSentence);
+        }
+
+        updateHeader();
+        if (answered === QUESTIONS.length) showFinal();
+      });
+      optsDiv.appendChild(btn);
+    });
+    quizContainer.appendChild(card);
+  });
+
+  updateLockUI();
+}
+
+function updateHeader() {
+  answeredCount.textContent = `已作答：${answered} / ${QUESTIONS.length}`;
+  scoreText.textContent = `得分：${score} 分`;
+}
+
+function showFinal() {
+  if (score >= 90) {
+    finalMsg.textContent = `🎉 太棒了！得分 ${score} 分，Chapter Five 核心文法已經非常熟練！`;
+  } else if (score >= 70) {
+    finalMsg.textContent = `👍 表現不錯！得分 ${score} 分，建議再複習答錯題的解析即可完全掌握。`;
+  } else {
+    finalMsg.textContent = `💪 得分 ${score} 分，建議先打開《重點講義 PDF》看一次陷阱提醒，再按下方重新挑戰！`;
+  }
+}
+
+document.getElementById("resetBtn").addEventListener("click", renderAll);
+renderAll();
+</script>
+</body>
+</html>

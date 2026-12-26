@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch6 生活短篇閱讀與聽力（B → B+ 加強）</title>
+<style>
+  :root { --primary:#1d4ed8; --primary-light:#dbeafe; --accent:#0f766e; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#475569; --success:#059669; --danger:#dc2626; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif; background:var(--bg); color:var(--text); padding:22px 16px 40px; display:flex; justify-content:center; }
+  .container { width:100%; max-width:720px; }
+  .card { background:var(--card); border-radius:16px; padding:24px 22px; box-shadow:0 8px 24px rgba(15,23,42,.08); margin-bottom:16px; }
+  h1 { font-size:1.4rem; color:var(--primary); margin-bottom:5px; }
+  .sub { color:var(--muted); font-size:0.9rem; margin-bottom:14px; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .btn-audio { border:1.5px solid var(--primary); background:var(--primary); color:#fff; border-radius:999px; padding:7px 15px; font-size:0.9rem; font-weight:700; cursor:pointer; }
+  .btn-audio.outline { background:#fff; color:var(--primary); }
+  .status-tag { font-size:0.84rem; font-weight:700; color:#b45309; margin-left:4px; }
+  .status-tag.done { color:var(--success); }
+  .passage-box { background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px 18px; font-family:"Segoe UI","Calibri","Microsoft JhengHei",sans-serif; font-size:1rem; line-height:1.7; margin-top:8px; }
+  .passage-box p { margin-bottom:6px; }
+  .passage-box p:last-child { margin-bottom:0; }
+  .passage-box .speaker { font-weight:800; color:#1e40af; }
+  .vocab-strip { margin-top:10px; font-size:0.84rem; color:#334155; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:7px 11px; }
+  .hidden { display:none !important; }
+  .q-card { background:var(--card); border-radius:14px; padding:18px 20px; box-shadow:0 4px 14px rgba(15,23,42,.05); margin-bottom:14px; border:1.5px solid #e2e8f0; }
+  .q-card.done-correct { border-color:#6ee7b7; }
+  .q-card.done-wrong { border-color:#fca5a5; }
+  .q-num { display:inline-block; background:var(--accent); color:#fff; font-size:0.78rem; font-weight:700; padding:2px 9px; border-radius:999px; margin-bottom:7px; }
+  .q-text { font-family:"Segoe UI","Calibri","Microsoft JhengHei",sans-serif; font-size:1.04rem; font-weight:700; margin-bottom:10px; line-height:1.45; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  @media (max-width:520px) { .opts { grid-template-columns:1fr; } }
+  .opt { border:1.5px solid #cbd5e1; background:#fff; border-radius:10px; padding:10px 12px; font-size:0.94rem; font-weight:600; text-align:left; cursor:pointer; color:#0f172a; }
+  .opt:hover:not(:disabled) { border-color:var(--primary); background:var(--primary-light); }
+  .opt.correct { border-color:var(--success); background:#d1fae5; color:#065f46; }
+  .opt.wrong { border-color:var(--danger); background:#fee2e2; color:#991b1b; }
+  .opts.locked .opt { opacity:0.45; cursor:not-allowed; }
+  .exp { margin-top:10px; padding:9px 12px; border-radius:8px; font-size:0.88rem; line-height:1.45; display:none; }
+  .exp.show { display:block; }
+  .exp.ok { background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; }
+  .exp.bad { background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; }
+  .btn-reset { width:100%; background:var(--primary); color:#fff; border:none; border-radius:12px; padding:12px; font-size:0.98rem; font-weight:700; cursor:pointer; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Ch6 生活短篇閱讀與聽力（B → B+ 加強）</h1>
+    <p class="sub">結合 Chapter Six 單字與文法（<code>受格省略 / where / what / recommend / bakery / discount</code>），模擬會考短對話！</p>
+    <div class="controls">
+      <button type="button" class="btn-audio" id="playBtn">🔊 播放整段對話</button>
+      <button type="button" class="btn-audio outline" id="playSlowBtn">🐢 慢速 0.8×</button>
+      <button type="button" class="btn-audio outline" id="stopBtn">⏹ 停止</button>
+      <button type="button" class="btn-audio outline" id="toggleTextBtn">👁 隱藏英文（純聽力挑戰）</button>
+    </div>
+    <div style="font-size:0.86rem; color:#334155; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:600;">
+        <input type="checkbox" id="requireListenCheck" checked> 先聽完 1 次才解鎖題目
+      </label>
+      <span class="status-tag" id="listenStatus">🔒 請先點「播放整段對話」</span>
+    </div>
+    <div class="passage-box" id="passageBox">
+      <p><span class="speaker">Leo:</span> Hey, Mia! Where did you buy that bread? It smells amazing!</p>
+      <p><span class="speaker">Mia:</span> I bought it at the bakery where my aunt used to work.</p>
+      <p><span class="speaker">Leo:</span> Oh, is it the one you recommended last week?</p>
+      <p><span class="speaker">Mia:</span> Yes! Everything the owner makes is delicious, and today they have a 20% discount.</p>
+      <p><span class="speaker">Leo:</span> Really? Tell me what I should try first! I don't want to waste my money on fake sales tricks.</p>
+      <p><span class="speaker">Mia:</span> Get the milk bread. You will love it!</p>
+    </div>
+    <div class="vocab-strip">
+      <strong>💡 關鍵字提示：</strong><code>bakery</code> 麵包店・<code>used to</code> 過去常常・<code>recommend</code> 推薦・<code>discount</code> 折扣・<code>waste</code> 浪費・<code>sales trick</code> 行銷花招
+    </div>
+  </div>
+  <div id="quizBox"></div>
+  <div class="card" style="text-align:center;">
+    <div id="resultMsg" style="font-weight:700; color:#475569; margin-bottom:6px;">完成 3 題後顯示得分與建議。</div>
+    <button type="button" class="btn-reset" id="resetBtn">重新挑戰</button>
+  </div>
+</div>
+
+<script>
+const DIALOGUE_TEXT =
+  "Leo: Hey, Mia! Where did you buy that bread? It smells amazing! " +
+  "Mia: I bought it at the bakery where my aunt used to work. " +
+  "Leo: Oh, is it the one you recommended last week? " +
+  "Mia: Yes! Everything the owner makes is delicious, and today they have a twenty percent discount. " +
+  "Leo: Really? Tell me what I should try first! I don't want to waste my money on fake sales tricks. " +
+  "Mia: Get the milk bread. You will love it!";
+
+const QUESTIONS = [
+  { q:"1. Where did Mia buy the bread?", opts:["(A) At a supermarket near school.","(B) At the bakery where her aunt used to work.","(C) At a night market.","(D) At her friend's house."], ans:1, exp:"線索句：I bought it at the bakery where my aunt used to work." },
+  { q:"2. What special offer does the bakery have today?", opts:["(A) Buy one, get two free.","(B) Free coffee with any novel.","(C) A 20% discount.","(D) Free bread for students."], ans:2, exp:"線索句：and today they have a 20% discount.（今天有八折優惠。）" },
+  { q:"3. What does Mia advise Leo to try first?", opts:["(A) The milk bread.","(B) A cheese cake.","(C) A lollipop.","(D) The apple pie."], ans:0, exp:"線索句：Mia 最後回答 Get the milk bread. You will love it!" }
+];
+
+let listened = false, answered = 0, score = 0, speakTimer = null;
+const requireListenCheck = document.getElementById("requireListenCheck");
+const listenStatus = document.getElementById("listenStatus");
+const passageBox = document.getElementById("passageBox");
+const toggleTextBtn = document.getElementById("toggleTextBtn");
+const quizBox = document.getElementById("quizBox");
+const resultMsg = document.getElementById("resultMsg");
+
+function canSpeak() { return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined"; }
+function stopSpeak() { if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; } if (canSpeak()) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+function speakDialogue(rate) {
+  stopSpeak(); if (!canSpeak()) { listened = true; updateLock(); return; }
+  listenStatus.textContent = "🔊 播放中…聽完自動解鎖選項"; listenStatus.classList.remove("done");
+  const u = new SpeechSynthesisUtterance(DIALOGUE_TEXT); u.lang = "en-US"; u.rate = rate;
+  const finish = () => { if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; } listened = true; updateLock(); };
+  u.onend = finish; u.onerror = finish; speakTimer = setTimeout(finish, 30000);
+  try { window.speechSynthesis.speak(u); } catch (e) { finish(); }
+}
+function updateLock() {
+  const enforce = requireListenCheck.checked && canSpeak();
+  const unlocked = !enforce || listened;
+  document.querySelectorAll(".q-card").forEach(c => {
+    if (c.dataset.done) return;
+    const o = c.querySelector(".opts"); o.classList.toggle("locked", !unlocked);
+    o.querySelectorAll(".opt").forEach(b => b.disabled = !unlocked);
+  });
+  listenStatus.classList.toggle("done", unlocked);
+  listenStatus.textContent = !canSpeak() ? "（此裝置不支援語音，已直接解鎖）" : !enforce ? "自由作答模式" : listened ? "✅ 已聽完，可以作答囉！" : "🔒 請先點「播放整段對話」";
+}
+document.getElementById("playBtn").addEventListener("click", () => speakDialogue(0.95));
+document.getElementById("playSlowBtn").addEventListener("click", () => speakDialogue(0.78));
+document.getElementById("stopBtn").addEventListener("click", stopSpeak);
+requireListenCheck.addEventListener("change", updateLock);
+toggleTextBtn.addEventListener("click", () => {
+  const h = passageBox.classList.toggle("hidden");
+  toggleTextBtn.textContent = h ? "👁 顯示英文原文" : "👁 隱藏英文（純聽力挑戰）";
+});
+
+function render() {
+  stopSpeak(); answered = 0; score = 0; resultMsg.textContent = "完成 3 題後顯示得分與建議。"; quizBox.innerHTML = "";
+  QUESTIONS.forEach((item, qi) => {
+    const card = document.createElement("div"); card.className = "q-card";
+    card.innerHTML = `<span class="q-num">第 ${qi + 1} 題</span><div class="q-text">${item.q}</div><div class="opts"></div><div class="exp"></div>`;
+    const optsDiv = card.querySelector(".opts"), expDiv = card.querySelector(".exp");
+    item.opts.forEach((txt, oi) => {
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "opt"; btn.textContent = txt;
+      btn.addEventListener("click", () => {
+        if (card.dataset.done || btn.disabled) return;
+        card.dataset.done = "1"; answered++; optsDiv.classList.remove("locked"); optsDiv.querySelectorAll(".opt").forEach(b => b.disabled = true);
+        if (oi === item.ans) { score++; btn.classList.add("correct"); card.classList.add("done-correct"); expDiv.className = "exp show ok"; expDiv.textContent = `✅ 答對！${item.exp}`; }
+        else { btn.classList.add("wrong"); optsDiv.querySelectorAll(".opt")[item.ans].classList.add("correct"); card.classList.add("done-wrong"); expDiv.className = "exp show bad"; expDiv.textContent = `❌ 答錯，正解是 ${item.opts[item.ans]}。${item.exp}`; }
+        if (answered === QUESTIONS.length) resultMsg.textContent = score === 3 ? "🎉 3 / 3 全對！短篇閱讀與聽力完全掌握，B+ 穩穩的！" : `得分 ${score} / 3。可以點「隱藏英文」再聽一次抓關鍵字！`;
+      });
+      optsDiv.appendChild(btn);
+    });
+    quizBox.appendChild(card);
+  });
+  updateLock();
+}
+document.getElementById("resetBtn").addEventListener("click", render);
+render();
+</script>
+</body>
+</html>

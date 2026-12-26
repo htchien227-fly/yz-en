@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch6 文法 5 分鐘基礎檢核</title>
+<style>
+  :root { --primary:#0f766e; --accent:#2563eb; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#475569; --success:#059669; --danger:#dc2626; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif; background:var(--bg); color:var(--text); padding:20px 16px 40px; display:flex; justify-content:center; }
+  .container { width:100%; max-width:720px; }
+  .card { background:var(--card); border-radius:16px; padding:22px; box-shadow:0 8px 24px rgba(15,23,42,.08); margin-bottom:16px; }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px; }
+  h1 { font-size:1.4rem; color:var(--primary); }
+  .timer-pill { background:#fef3c7; color:#92400e; border:1.5px solid #fcd34d; border-radius:999px; padding:5px 14px; font-weight:800; font-size:1rem; font-variant-numeric:tabular-nums; }
+  .timer-pill.done { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
+  .sub { color:var(--muted); font-size:0.9rem; margin-bottom:12px; }
+  details.rules-card { background:#eff6ff; border:1.5px solid #93c5fd; border-radius:12px; padding:10px 14px; }
+  details.rules-card summary { font-weight:800; color:#1e40af; cursor:pointer; font-size:0.96rem; user-select:none; }
+  .rules-list { margin-top:10px; display:grid; gap:8px; }
+  .rule-item { background:#fff; border-left:4px solid #2563eb; border-radius:8px; padding:8px 11px; font-size:0.9rem; line-height:1.45; }
+  .rule-item strong { color:#1e3a8a; }
+  .q-card { background:var(--card); border-radius:14px; padding:18px 20px; box-shadow:0 4px 14px rgba(15,23,42,.05); margin-bottom:14px; border:1.5px solid #e2e8f0; }
+  .q-card.rev-wrong { border-color:#fca5a5; background:#fffafb; }
+  .q-card.rev-correct { border-color:#6ee7b7; background:#f8fffc; }
+  .q-num { display:inline-block; background:var(--primary); color:#fff; font-size:0.78rem; font-weight:700; padding:2px 9px; border-radius:999px; margin-bottom:8px; }
+  .stage-badge { display:inline-block; font-size:0.78rem; font-weight:800; padding:3px 9px; border-radius:999px; margin-bottom:8px; margin-left:6px; }
+  .stage-1 { background:#fef3c7; color:#92400e; }
+  .stage-2 { background:#dbeafe; color:#1e40af; }
+  .q-text { font-family:"Segoe UI","Calibri","Microsoft JhengHei",sans-serif; font-size:1.06rem; font-weight:700; line-height:1.5; margin-bottom:8px; }
+  .hint-box { background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #f59e0b; border-radius:8px; padding:6px 10px; font-size:0.85rem; color:#92400e; margin-bottom:11px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  @media (max-width:520px) { .opts { grid-template-columns:1fr; } }
+  .opt { border:1.5px solid #cbd5e1; background:#fff; border-radius:10px; padding:10px 12px; font-size:0.95rem; font-weight:600; text-align:left; cursor:pointer; color:#0f172a; }
+  .opt:hover:not(:disabled) { border-color:var(--primary); background:#f0fdfa; }
+  .opt.selected { border-color:var(--accent); background:#dbeafe; color:#1e3a8a; }
+  .opt.correct { border-color:var(--success); background:#d1fae5; color:#065f46; }
+  .opt.wrong { border-color:var(--danger); background:#fee2e2; color:#991b1b; }
+  .btn-primary { width:100%; background:var(--primary); color:#fff; border:none; border-radius:12px; padding:13px 18px; font-size:1.03rem; font-weight:700; cursor:pointer; margin-top:8px; }
+  .btn-warn { width:100%; background:#d97706; color:#fff; border:none; border-radius:12px; padding:13px 18px; font-size:1.03rem; font-weight:700; cursor:pointer; margin-top:10px; }
+  .btn-secondary { width:100%; background:#e2e8f0; color:#0f172a; border:none; border-radius:12px; padding:11px 16px; font-size:0.96rem; font-weight:700; cursor:pointer; margin-top:8px; }
+  .audio-btn { border:1.5px solid #0f766e; background:#f0fdfa; color:#0f766e; border-radius:999px; padding:4px 11px; font-size:0.82rem; font-weight:700; cursor:pointer; margin-top:6px; }
+  .rev-box { margin-top:10px; padding:9px 12px; border-radius:8px; font-size:0.88rem; line-height:1.45; }
+  .rev-box.ok { background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; }
+  .rev-box.bad { background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; }
+  .score-big { text-align:center; font-size:2.3rem; font-weight:800; color:var(--primary); margin:4px 0; }
+  .score-sub { text-align:center; color:var(--muted); font-size:0.94rem; margin-bottom:10px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <header>
+      <h1>Ch6 文法 5 分鐘基礎檢核</h1>
+      <div class="timer-pill" id="timerPill">⏱ 05:00</div>
+    </header>
+    <p class="sub">先看口訣做完 8 題再統一交卷；答錯會啟動「① 原題重測 → ② 變形新題」兩段加強！</p>
+    <details class="rules-card" open>
+      <summary>💡 3 條核心口訣卡（點這裡可收合／展開）</summary>
+      <div class="rules-list">
+        <div class="rule-item"><strong>口訣 1｜可省與不可刪：</strong>關代後面先出現 <strong>S＋V</strong>（受格）就能省，但句尾<strong>介系詞絕不能刪</strong>，也不能再多寫 <strong>it / them</strong>！</div>
+        <div class="rule-item"><strong>口訣 2｜where / when：</strong>後面是<strong>完整句</strong>（且沒有重複介系詞）才用 <strong>where / when</strong>；缺受詞的不完整句要選 <strong>which / that</strong>！</div>
+        <div class="rule-item"><strong>口訣 3｜what 吞先行詞：</strong>前面<strong>沒名詞</strong>才用 <strong>what</strong>（＝ ……的事）；前面有 <strong>the song / the thing</strong> 就絕不能用 <strong>what</strong>！</div>
+      </div>
+    </details>
+  </div>
+
+  <div id="quizSection">
+    <div id="questionsList"></div>
+    <div class="card">
+      <div id="unansweredNote" style="text-align:center; color:#64748b; font-size:0.9rem; margin-bottom:6px;">全部 8 題選完後即可交卷檢討。</div>
+      <button class="btn-primary" id="submitBtn">統一交卷檢討</button>
+    </div>
+  </div>
+
+  <div id="reviewSection" class="hidden">
+    <div class="card">
+      <div class="score-big" id="scoreBig">0 / 8</div>
+      <div class="score-sub" id="scoreSub"></div>
+      <button class="btn-warn hidden" id="startDrillBtn">啟動錯題加強測驗（原題 → 變形新題）</button>
+      <button class="btn-secondary" id="restartBtn">重新再測一次</button>
+    </div>
+    <div id="reviewList"></div>
+  </div>
+
+  <div id="drillSection" class="hidden">
+    <div class="card">
+      <h2 style="font-size:1.15rem; color:#0f766e; margin-bottom:4px;">錯題兩段式加強測驗</h2>
+      <p class="sub" id="drillProgress" style="margin-bottom:0;"></p>
+    </div>
+    <div id="drillCardBox"></div>
+    <div class="card hidden" id="drillDoneBox" style="text-align:center;">
+      <div style="font-size:1.35rem; font-weight:800; color:#059669; margin-bottom:6px;">🎉 錯題加強全部通過！</div>
+      <p class="sub">明天再打開「Ch6_05_文法測驗.html」用耳朵驗收吧！</p>
+      <button class="btn-primary" id="backToReviewBtn">回到檢討畫面</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ITEMS = [
+  {
+    q: "The movie ______ I watched last Sunday is dull.",
+    hint: "中文單字提示：movie 電影、watch 看、dull 無聊的",
+    opts: ["(A) who", "(B) whom", "(C) which", "(D) what"],
+    ans: 2,
+    rule: "先行詞 movie 是「物」，用 which（whom 只指人）。",
+    variant: {
+      q: "The novel ______ I read this morning is very interesting.",
+      hint: "中文單字提示：novel 小說、read 讀",
+      opts: ["(A) who", "(B) which", "(C) whom", "(D) what"],
+      ans: 1,
+      rule: "先行詞 novel 是「物」，選 which。"
+    }
+  },
+  {
+    q: "A good example is the large signs ______ around the store.",
+    hint: "中文單字提示：sign 招牌／標示、find 找到、store 商店",
+    opts: ["(A) that you'll find", "(B) that you'll find them", "(C) who you'll find", "(D) you'll find it"],
+    ans: 0,
+    rule: "口訣 1：關代就是受詞，後面不能再多寫 them / it！",
+    variant: {
+      q: "The movie ______ last night was really moving.",
+      hint: "中文單字提示：moving 感人的",
+      opts: ["(A) I saw it", "(B) that I saw it", "(C) I saw", "(D) what I saw"],
+      ans: 2,
+      rule: "口訣 1：受格關代可省略，且絕不能多寫 it！"
+    }
+  },
+  {
+    q: "Actor David Piper became tired of talking about the movie ______.",
+    hint: "中文單字提示：tired of 厭倦、famous for 因……聞名",
+    opts: ["(A) he is famous", "(B) that he is famous", "(C) he is famous for", "(D) which famous for"],
+    ans: 2,
+    rule: "口訣 1：be famous for 的介系詞 for 絕不能刪！",
+    variant: {
+      q: "The sofa ______ Amy is sitting is very comfortable.",
+      hint: "中文單字提示：sofa 沙發、sit on 坐在……上、comfortable 舒服的",
+      opts: ["(A) which", "(B) that", "(C) on which", "(D) whom"],
+      ans: 2,
+      rule: "口訣 1：sit on 的介系詞 on 不能漏，移到前面寫 on which。"
+    }
+  },
+  {
+    q: "That is a park ______ we just visited.",
+    hint: "中文單字提示：park 公園、visit 參觀／造訪",
+    opts: ["(A) where", "(B) which", "(C) when", "(D) what"],
+    ans: 1,
+    rule: "口訣 2：visited 後面缺受詞（不完整句），要選關代 which，不可用 where。",
+    variant: {
+      q: "Is that the restaurant ______ you tried yesterday?",
+      hint: "中文單字提示：restaurant 餐廳、try 嘗試",
+      opts: ["(A) where", "(B) when", "(C) which", "(D) what"],
+      ans: 2,
+      rule: "口訣 2：tried 後面缺受詞（不完整句），選 which。"
+    }
+  },
+  {
+    q: "This was the elementary school ______ I studied for six years.",
+    hint: "中文單字提示：elementary school 國小、study 就讀／讀書",
+    opts: ["(A) which", "(B) what", "(C) where", "(D) who"],
+    ans: 2,
+    rule: "口訣 2：I studied for six years 是完整句且無 in，選 where。",
+    variant: {
+      q: "This is the bakery ______ Teresa buys bread every day.",
+      hint: "中文單字提示：bakery 麵包店、bread 麵包",
+      opts: ["(A) where", "(B) which", "(C) what", "(D) who"],
+      ans: 0,
+      rule: "口訣 2：Teresa buys bread every day 已完整，選 where。"
+    }
+  },
+  {
+    q: "I still remember the day ______ we first met in the bookstore.",
+    hint: "中文單字提示：remember 記得、bookstore 書店",
+    opts: ["(A) which", "(B) where", "(C) what", "(D) when"],
+    ans: 3,
+    rule: "口訣 2：先行詞是時間（the day）＋完整句，選 when。",
+    variant: {
+      q: "April 22 is Earth Day ______ people do good things for the Earth.",
+      hint: "中文單字提示：Earth Day 地球日",
+      opts: ["(A) when", "(B) where", "(C) which", "(D) what"],
+      ans: 0,
+      rule: "口訣 2：時間＋完整句，選關係副詞 when。"
+    }
+  },
+  {
+    q: "Do you know ______ makes me happy?",
+    hint: "中文單字提示：make me happy 讓我開心",
+    opts: ["(A) that", "(B) which", "(C) what", "(D) X"],
+    ans: 2,
+    rule: "口訣 3：前面沒先行詞，表「讓我開心的事」→ what。",
+    variant: {
+      q: "______ you said really inspired me.",
+      hint: "中文單字提示：inspire 激勵／鼓舞",
+      opts: ["(A) What", "(B) Which", "(C) That", "(D) Who"],
+      ans: 0,
+      rule: "口訣 3：前面沒名詞，表「你說的話」→ What。"
+    }
+  },
+  {
+    q: "He was late again, ______ made his boss very angry.",
+    hint: "中文單字提示：late 遲到、boss 老闆、angry 生氣",
+    opts: ["(A) that", "(B) what", "(C) who", "(D) which"],
+    ans: 3,
+    rule: "逗點後代表前面整件事，絕不能用 that，只能選 which。",
+    variant: {
+      q: "Taipei 101, ______ is very tall, is in Taiwan.",
+      hint: "中文單字提示：tall 高的",
+      opts: ["(A) that", "(B) which", "(C) what", "(D) who"],
+      ans: 1,
+      rule: "逗點後（非限定）絕不能用 that，指物選 which。"
+    }
+  }
+];
+
+let userAns = new Array(ITEMS.length).fill(null);
+let wrongIndices = [], drillQueue = [], drillPos = 0, remainingSec = 300, timerInterval = null;
+
+const timerPill = document.getElementById("timerPill");
+const quizSection = document.getElementById("quizSection");
+const reviewSection = document.getElementById("reviewSection");
+const drillSection = document.getElementById("drillSection");
+const questionsList = document.getElementById("questionsList");
+const reviewList = document.getElementById("reviewList");
+const drillCardBox = document.getElementById("drillCardBox");
+const drillDoneBox = document.getElementById("drillDoneBox");
+
+function buildFull(item) { return item.q.replace(/______/g, item.opts[item.ans].replace(/^\([A-D]\)\s*/, "")); }
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.92; window.speechSynthesis.speak(u); } catch (e) {}
+}
+function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+function updateTimer() {
+  const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+  const s = String(remainingSec % 60).padStart(2, "0");
+  timerPill.textContent = remainingSec > 0 ? `⏱ ${m}:${s}` : "⏱ 00:00（參考時間到，可繼續作答）";
+}
+function startTimer() {
+  stopTimer(); remainingSec = 300; timerPill.classList.remove("done"); updateTimer();
+  timerInterval = setInterval(() => {
+    remainingSec--;
+    if (remainingSec <= 0) { remainingSec = 0; updateTimer(); timerPill.classList.add("done"); stopTimer(); }
+    else updateTimer();
+  }, 1000);
+}
+
+function renderQuiz() {
+  userAns = new Array(ITEMS.length).fill(null);
+  questionsList.innerHTML = "";
+  quizSection.classList.remove("hidden"); reviewSection.classList.add("hidden"); drillSection.classList.add("hidden");
+  document.getElementById("unansweredNote").textContent = "全部 8 題選完後即可交卷檢討。";
+  ITEMS.forEach((item, qi) => {
+    const card = document.createElement("div"); card.className = "q-card";
+    card.innerHTML = `<span class="q-num">第 ${qi + 1} 題</span><div class="q-text">${item.q}</div><div class="hint-box"><strong>💡 ${item.hint}</strong></div><div class="opts"></div>`;
+    const optsDiv = card.querySelector(".opts");
+    item.opts.forEach((txt, oi) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = txt;
+      b.addEventListener("click", () => {
+        userAns[qi] = oi;
+        optsDiv.querySelectorAll(".opt").forEach(x => x.classList.remove("selected"));
+        b.classList.add("selected");
+        const left = userAns.filter(x => x === null).length;
+        document.getElementById("unansweredNote").textContent = left > 0 ? `還剩 ${left} 題未選` : "✅ 全部選好了，可以交卷！";
+      });
+      optsDiv.appendChild(b);
+    });
+    questionsList.appendChild(card);
+  });
+  startTimer();
+}
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+  const left = userAns.filter(x => x === null).length;
+  if (left > 0) { document.getElementById("unansweredNote").textContent = `⚠ 還有 ${left} 題沒作答喔，先選完再交卷！`; return; }
+  stopTimer(); showReview();
+});
+
+function showReview() {
+  quizSection.classList.add("hidden"); drillSection.classList.add("hidden"); reviewSection.classList.remove("hidden");
+  wrongIndices = []; let right = 0; reviewList.innerHTML = "";
+  ITEMS.forEach((item, qi) => {
+    const ok = userAns[qi] === item.ans;
+    if (ok) right++; else wrongIndices.push(qi);
+    const full = buildFull(item);
+    const card = document.createElement("div"); card.className = `q-card ${ok ? "rev-correct" : "rev-wrong"}`;
+    card.innerHTML = `<span class="q-num">第 ${qi + 1} 題</span><div class="q-text">${item.q}</div><div class="rev-box ${ok ? "ok" : "bad"}"><div><strong>${ok ? "✅ 答對" : "❌ 答錯"}</strong>｜你的選擇：${item.opts[userAns[qi]]}　｜　正解：<strong>${item.opts[item.ans]}</strong></div><div>一句話口訣：${item.rule}</div><button type="button" class="audio-btn">🔊 聽完整正確句</button></div>`;
+    card.querySelector(".audio-btn").addEventListener("click", () => speak(full));
+    reviewList.appendChild(card);
+  });
+  document.getElementById("scoreBig").textContent = `${right} / ${ITEMS.length}`;
+  const db = document.getElementById("startDrillBtn");
+  if (wrongIndices.length === 0) { document.getElementById("scoreSub").textContent = "🎉 太強了！全部答對，基礎觀念已穩固！"; db.classList.add("hidden"); }
+  else { document.getElementById("scoreSub").textContent = `答錯 ${wrongIndices.length} 題——點下面按鈕馬上把洞補起來！`; db.classList.remove("hidden"); }
+}
+
+document.getElementById("startDrillBtn").addEventListener("click", () => {
+  drillQueue = [];
+  wrongIndices.forEach(i => { drillQueue.push({ stage: 1, item: ITEMS[i], orig: i }); drillQueue.push({ stage: 2, item: ITEMS[i].variant, orig: i }); });
+  drillPos = 0; reviewSection.classList.add("hidden"); drillSection.classList.remove("hidden"); drillDoneBox.classList.add("hidden"); drillCardBox.classList.remove("hidden");
+  renderDrill();
+});
+
+function renderDrill() {
+  if (drillPos >= drillQueue.length) {
+    drillCardBox.classList.add("hidden"); drillDoneBox.classList.remove("hidden");
+    document.getElementById("drillProgress").textContent = "完成所有錯題加強！"; return;
+  }
+  const st = drillQueue[drillPos], full = buildFull(st.item);
+  document.getElementById("drillProgress").textContent = `進度：第 ${drillPos + 1} / ${drillQueue.length} 題（第 ${st.orig + 1} 題觀念加強）`;
+  drillCardBox.innerHTML = `<div class="q-card"><span class="q-num">觀念 ${st.orig + 1}</span><span class="stage-badge ${st.stage === 1 ? "stage-1" : "stage-2"}">${st.stage === 1 ? "① 原題重測" : "② 同觀念變形新題"}</span><div class="q-text">${st.item.q}</div><div class="hint-box"><strong>💡 ${st.item.hint}</strong></div><div class="opts"></div><div class="rev-box hidden" id="drillFb"></div><button type="button" class="btn-primary hidden" id="drillNext">下一題 →</button></div>`;
+  const optsDiv = drillCardBox.querySelector(".opts"), fb = drillCardBox.querySelector("#drillFb"), nb = drillCardBox.querySelector("#drillNext");
+  st.item.opts.forEach((txt, oi) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = txt;
+    b.addEventListener("click", () => {
+      if (b.disabled) return; optsDiv.querySelectorAll(".opt").forEach(x => x.disabled = true);
+      if (oi === st.item.ans) {
+        b.classList.add("correct"); fb.className = "rev-box ok";
+        fb.innerHTML = `<div><strong>✅ 答對！</strong>${st.item.rule}</div><button type="button" class="audio-btn">🔊 聽完整正確句</button>`;
+      } else {
+        b.classList.add("wrong"); optsDiv.querySelectorAll(".opt")[st.item.ans].classList.add("correct"); fb.className = "rev-box bad";
+        fb.innerHTML = `<div><strong>再看一次口訣：</strong>正解是 ${st.item.opts[st.item.ans]}。${st.item.rule}</div><button type="button" class="audio-btn">🔊 聽完整正確句</button>`;
+        drillQueue.push(st);
+      }
+      fb.querySelector(".audio-btn").addEventListener("click", () => speak(full)); speak(full);
+      fb.classList.remove("hidden"); nb.classList.remove("hidden");
+    });
+    optsDiv.appendChild(b);
+  });
+  nb.addEventListener("click", () => { drillPos++; renderDrill(); });
+}
+
+document.getElementById("restartBtn").addEventListener("click", renderQuiz);
+document.getElementById("backToReviewBtn").addEventListener("click", showReview);
+renderQuiz();
+</script>
+</body>
+</html>
