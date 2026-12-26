@@ -445,7 +445,7 @@
   <!-- QUIZ SCREEN -->
   <div id="quizScreen" class="card hidden">
     <div class="top-bar">
-      <span id="progressText">第 1 / 20 題</span>
+      <span id="progressText">第 1 / 20 題</span><span id="activePlayerTag" style="background:#dbeafe;color:#1e3a8a;padding:2px 9px;border-radius:999px;font-size:0.8rem;font-weight:800;"></span>
       <span id="timerText">5.0 秒</span>
     </div>
     <div class="timer-wrap" id="timerWrap">
@@ -614,6 +614,9 @@ function renderPlayerPills() {
     });
     playerPills.appendChild(btn);
   });
+  const sb = document.getElementById("startBtn");
+  if (sb) sb.textContent = `以「${currentPlayer}」開始測驗`;
+  try { localStorage.setItem("yz_en_last_player", currentPlayer); } catch(e){}
 }
 
 document.getElementById("addPlayerBtn").addEventListener("click", () => {
@@ -966,7 +969,7 @@ function renderQuestion() {
   stopTimers();
   locked = false;
   const current = queue[idx];
-  progressText.textContent = `第 ${idx + 1} / ${queue.length} 題`;
+  progressText.textContent = `第 ${idx + 1} / ${queue.length} 題`; const apt = document.getElementById("activePlayerTag"); if (apt) apt.textContent = currentPlayer;
   wordEn.textContent = current.w;
   wordPos.textContent = current.p;
   starTag.classList.remove("hidden");
