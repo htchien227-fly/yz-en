@@ -153,6 +153,10 @@ function renderAll() {
 }
 function updateHeader() { answeredCount.textContent = `已作答：${answered} / ${QUESTIONS.length}`; scoreText.textContent = `得分：${score} 分`; }
 function showFinal() {
+  const player = (function(){ try { return localStorage.getItem("yz_en_last_player") || "🗡️ 林克"; } catch(e){ return "🗡️ 林克"; } })();
+  const wrongLabels = [];
+  document.querySelectorAll(".q-card").forEach((c, i) => { if (c.classList.contains("done-wrong")) wrongLabels.push(`Q${i + 1}`); });
+  fetch("https://script.google.com/macros/s/AKfycbwNex2x8G-YD6AMdOYf52Qk1HUcuVvVQ_cbwYOdo57wc8qAgXxuhZe8OZF9e67FNzGb/exec", { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token: "yz2026", chapter: "Ch6", quizType: "文法測驗", player, correct: Math.round(score / 10), total: QUESTIONS.length, pct: score, avgSec: null, fastestSec: null, timeMode: "標準10題", wrongItems: wrongLabels }) }).catch(() => {});
   finalMsg.textContent = score >= 90 ? `🎉 太棒了！得分 ${score} 分，Chapter Six 核心文法已經非常熟練！`
     : score >= 70 ? `👍 表現不錯！得分 ${score} 分，再看一次答錯題的解析就完全掌握。`
     : `💪 得分 ${score} 分，建議先回去看《Ch6_03_文法講義.pdf》第 2 頁地雷區，再挑戰一次！`;

@@ -1110,6 +1110,25 @@ function showResult() {
     const allBoards = loadScores();
     const scores = (allBoards[boardKey] && typeof allBoards[boardKey] === "object") ? allBoards[boardKey] : {};
     const prev = scores[currentPlayer];
+    try { localStorage.setItem("yz_en_last_player", currentPlayer); } catch (e) {}
+    fetch("https://script.google.com/macros/s/AKfycbwNex2x8G-YD6AMdOYf52Qk1HUcuVvVQ_cbwYOdo57wc8qAgXxuhZe8OZF9e67FNzGb/exec", {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        token: "yz2026",
+        chapter: "Ch5",
+        quizType: "單字測驗",
+        player: currentPlayer,
+        correct: correctCount,
+        total: total,
+        pct: pct,
+        avgSec: avgFixed,
+        fastestSec: correctTimes.length > 0 ? Number(Math.min(...correctTimes).toFixed(2)) : null,
+        timeMode: boardLabel,
+        wrongItems: wrongList.map(i => i.v.w)
+      })
+    }).catch(() => {});
     const isBetter = !prev || pct > prev.pct || (pct === prev.pct && avgFixed < prev.avg);
     if (isBetter) {
       scores[currentPlayer] = { pct, correct: correctCount, total, avg: avgFixed };

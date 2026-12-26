@@ -266,6 +266,8 @@
 </div>
 
 <script>
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwNex2x8G-YD6AMdOYf52Qk1HUcuVvVQ_cbwYOdo57wc8qAgXxuhZe8OZF9e67FNzGb/exec";
+const DEFAULT_GAS_TOKEN = "yz2026";
 const CFG_URL_KEY = "yz_en_gas_url";
 const CFG_TOKEN_KEY = "yz_en_gas_token";
 const LOCAL_LOG_KEY = "yz_en_dashboard_cache_v1";
@@ -314,8 +316,8 @@ const apiTokenInput = document.getElementById("apiTokenInput");
 const connStatus = document.getElementById("connStatus");
 
 function loadConfig() {
-  apiUrlInput.value = localStorage.getItem(CFG_URL_KEY) || "";
-  apiTokenInput.value = localStorage.getItem(CFG_TOKEN_KEY) || "yz2026";
+  apiUrlInput.value = localStorage.getItem(CFG_URL_KEY) || DEFAULT_GAS_URL;
+  apiTokenInput.value = localStorage.getItem(CFG_TOKEN_KEY) || DEFAULT_GAS_TOKEN;
 }
 
 function loadCache() {

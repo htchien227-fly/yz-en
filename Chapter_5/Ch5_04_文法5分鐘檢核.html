@@ -563,6 +563,11 @@ function showReview() {
     reviewList.appendChild(card);
   });
 
+  const YZ_SYNC_URL = "https://script.google.com/macros/s/AKfycbwNex2x8G-YD6AMdOYf52Qk1HUcuVvVQ_cbwYOdo57wc8qAgXxuhZe8OZF9e67FNzGb/exec";
+  const YZ_SYNC_TOKEN = "yz2026";
+  const player = (function(){ try { return localStorage.getItem("yz_en_last_player") || "🗡️ 林克"; } catch(e){ return "🗡️ 林克"; } })();
+  const wrongLabels = wrongIndices.map(i => `Q${i + 1}`);
+  fetch(YZ_SYNC_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token: YZ_SYNC_TOKEN, chapter: "Ch5", quizType: "5分鐘檢核", player, correct: right, total: ITEMS.length, pct: Math.round((right / ITEMS.length) * 100), avgSec: null, fastestSec: null, timeMode: "05:00", wrongItems: wrongLabels }) }).catch(() => {});
   document.getElementById("scoreBig").textContent = `${right} / ${ITEMS.length}`;
   const drillBtn = document.getElementById("startDrillBtn");
   if (wrongIndices.length === 0) {

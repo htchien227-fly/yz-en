@@ -144,7 +144,13 @@ function render() {
         card.dataset.done = "1"; answered++; optsDiv.classList.remove("locked"); optsDiv.querySelectorAll(".opt").forEach(b => b.disabled = true);
         if (oi === item.ans) { score++; btn.classList.add("correct"); card.classList.add("done-correct"); expDiv.className = "exp show ok"; expDiv.textContent = `✅ 答對！${item.exp}`; }
         else { btn.classList.add("wrong"); optsDiv.querySelectorAll(".opt")[item.ans].classList.add("correct"); card.classList.add("done-wrong"); expDiv.className = "exp show bad"; expDiv.textContent = `❌ 答錯，正解是 ${item.opts[item.ans]}。${item.exp}`; }
-        if (answered === QUESTIONS.length) resultMsg.textContent = score === 3 ? "🎉 3 / 3 全對！短篇閱讀與聽力完全掌握，B+ 穩穩的！" : `得分 ${score} / 3。可以點「隱藏英文」再聽一次抓關鍵字！`;
+        if (answered === QUESTIONS.length) {
+          const player = (function(){ try { return localStorage.getItem("yz_en_last_player") || "🗡️ 林克"; } catch(e){ return "🗡️ 林克"; } })();
+          const wrongLabels = [];
+          document.querySelectorAll(".q-card").forEach((c, i) => { if (c.classList.contains("done-wrong")) wrongLabels.push(`Q${i + 1}`); });
+          fetch("https://script.google.com/macros/s/AKfycbwNex2x8G-YD6AMdOYf52Qk1HUcuVvVQ_cbwYOdo57wc8qAgXxuhZe8OZF9e67FNzGb/exec", { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token: "yz2026", chapter: "Ch6", quizType: "短篇閱讀", player, correct: score, total: QUESTIONS.length, pct: Math.round((score / QUESTIONS.length) * 100), avgSec: null, fastestSec: null, timeMode: "聽讀3題", wrongItems: wrongLabels }) }).catch(() => {});
+          resultMsg.textContent = score === 3 ? "🎉 3 / 3 全對！短篇閱讀與聽力完全掌握，B+ 穩穩的！" : `得分 ${score} / 3。可以點「隱藏英文」再聽一次抓關鍵字！`;
+        }
       });
       optsDiv.appendChild(btn);
     });
