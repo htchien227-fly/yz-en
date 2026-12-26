@@ -200,6 +200,21 @@
   .bar-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #2563eb); border-radius: 999px; }
   .bar-fill.danger { background: linear-gradient(90deg, #f59e0b, #dc2626); }
   .bar-val { width: 58px; text-align: right; font-weight: 700; color: #334155; font-size: 0.82rem; }
+  .top-player-bar {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px dashed #cbd5e1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .top-player-label {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #334155;
+    margin-right: 2px;
+  }
   details.cfg {
     margin-top: 12px;
     background: #f8fafc;
@@ -249,6 +264,11 @@
         <button class="btn outline" id="refreshBtn" type="button" title="重新同步最新紀錄">↻ 更新</button>
       </div>
     </header>
+
+    <div class="top-player-bar">
+      <span class="top-player-label">🎮 目前角色：</span>
+      <div class="pill-filter" id="topPlayerSwitcher"></div>
+    </div>
 
     <details class="cfg">
       <summary>⚙️ 雲端連線設定（Google Apps Script 網址）</summary>
@@ -515,6 +535,25 @@ function computeStreak(records) {
 
 function renderAll() {
   resolveSelectedPlayer();
+  // Top hero switcher (always shows default 4 Zelda heroes + any custom players from records)
+  const baseHeroes = ["🗡️ 林克", "👑 薩爾達", "🌿 呀哈哈", "🐗 加儂"];
+  const recordPlayers = [...new Set(allRecords.map(r => r.player).filter(Boolean))];
+  const switcherPlayers = ["ALL", ...new Set([...baseHeroes, ...recordPlayers])];
+  const topSwitcher = document.getElementById("topPlayerSwitcher");
+  topSwitcher.innerHTML = "";
+  switcherPlayers.forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `pill ${selectedPlayer === p ? "active" : ""}`;
+    b.textContent = p === "ALL" ? "全部選手" : p;
+    b.addEventListener("click", () => {
+      selectedPlayer = p;
+      try { if (p === "ALL") localStorage.removeItem(DEVICE_PLAYER_KEY); else localStorage.setItem(DEVICE_PLAYER_KEY, p); } catch (e) {}
+      renderAll();
+    });
+    topSwitcher.appendChild(b);
+  });
+
   // Player filter pills
   const players = ["ALL", ...new Set(allRecords.map(r => r.player).filter(Boolean))];
   const filterBox = document.getElementById("playerFilter");
