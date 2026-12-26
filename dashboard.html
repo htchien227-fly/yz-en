@@ -405,7 +405,30 @@ const DEMO_RECORDS = [
 ];
 
 let allRecords = [];
-let selectedPlayer = "ALL";
+const DEVICE_PLAYER_KEY = "yz_en_last_player";
+function getInitialPlayer() {
+  try {
+    const qp = new URLSearchParams(window.location.search).get("player");
+    if (qp) {
+      localStorage.setItem("yz_en_player_query", qp);
+      return qp;
+    }
+    return localStorage.getItem(DEVICE_PLAYER_KEY) || "ALL";
+  } catch (e) {
+    return "ALL";
+  }
+}
+let selectedPlayer = getInitialPlayer();
+function resolveSelectedPlayer() {
+  const names = [...new Set(allRecords.map(r => r.player).filter(Boolean))];
+  if (!names.length || selectedPlayer === "ALL") return;
+  if (names.includes(selectedPlayer)) return;
+  const hit = names.find(n => n.includes(selectedPlayer));
+  if (hit) {
+    selectedPlayer = hit;
+    try { localStorage.setItem(DEVICE_PLAYER_KEY, hit); } catch (e) {}
+  }
+}
 
 const apiUrlInput = document.getElementById("apiUrlInput");
 const apiTokenInput = document.getElementById("apiTokenInput");
@@ -491,6 +514,7 @@ function computeStreak(records) {
 }
 
 function renderAll() {
+  resolveSelectedPlayer();
   // Player filter pills
   const players = ["ALL", ...new Set(allRecords.map(r => r.player).filter(Boolean))];
   const filterBox = document.getElementById("playerFilter");
@@ -500,7 +524,11 @@ function renderAll() {
     b.type = "button";
     b.className = `pill ${selectedPlayer === p ? "active" : ""}`;
     b.textContent = p === "ALL" ? "全部選手" : p;
-    b.addEventListener("click", () => { selectedPlayer = p; renderAll(); });
+    b.addEventListener("click", () => {
+      selectedPlayer = p;
+      try { if (p === "ALL") localStorage.removeItem(DEVICE_PLAYER_KEY); else localStorage.setItem(DEVICE_PLAYER_KEY, p); } catch (e) {}
+      renderAll();
+    });
     filterBox.appendChild(b);
   });
 
@@ -525,7 +553,11 @@ function renderAll() {
   const pGrid = document.getElementById("playerSummaryGrid");
   const allBtn = document.getElementById("showAllPlayersBtn");
   allBtn.classList.toggle("active", selectedPlayer === "ALL");
-  allBtn.onclick = () => { selectedPlayer = "ALL"; renderAll(); };
+  allBtn.onclick = () => {
+    selectedPlayer = "ALL";
+    try { localStorage.removeItem(DEVICE_PLAYER_KEY); } catch (e) {}
+    renderAll();
+  };
   pGrid.innerHTML = "";
   const uniquePlayers = [...new Set(allRecords.map(r => r.player).filter(Boolean))];
   const pStats = uniquePlayers.map(pName => {
@@ -572,6 +604,7 @@ function renderAll() {
       `;
       card.addEventListener("click", () => {
         selectedPlayer = (selectedPlayer === st.name) ? "ALL" : st.name;
+        try { if (selectedPlayer === "ALL") localStorage.removeItem(DEVICE_PLAYER_KEY); else localStorage.setItem(DEVICE_PLAYER_KEY, selectedPlayer); } catch (e) {}
         renderAll();
       });
       pGrid.appendChild(card);
