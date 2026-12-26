@@ -712,7 +712,14 @@ renderQuiz();
   const n = String(name || "");
   const h = n.includes("薩爾達") ? "zelda" : n.includes("呀哈哈") ? "korok" : n.includes("加儂") ? "ganon" : n.includes("林克") ? "link" : "";
   if (h) document.body.setAttribute("data-hero", h); else document.body.removeAttribute("data-hero");
-}function draw(){ yzApplyHeroTheme(cur);
+}function draw(){
+    yzApplyHeroTheme(cur);
+    let isLocked = false;
+    try { isLocked = localStorage.getItem("yz_en_device_locked") === "1"; } catch (e) {}
+    if (isLocked) {
+      bar.innerHTML = "<span style=\"font-size:0.84rem;font-weight:800;color:#92400e;\">🔒 已鎖定：" + cur + "</span>";
+      return;
+    }
     bar.innerHTML = "<span style=\"font-size:0.82rem;font-weight:800;color:#92400e;\">🎮 你現在是：</span>";
     list.forEach(name => {
       const b = document.createElement("button");

@@ -616,14 +616,23 @@ function yzApplyHeroTheme(name){
     btn.type = "button";
     btn.className = `pill ${name === currentPlayer ? "active" : ""}`;
     btn.textContent = name;
+        const isLocked = (function(){ try { return localStorage.getItem("yz_en_device_locked") === "1"; } catch(e){ return false; } })();
+    if (isLocked && name !== currentPlayer) {
+      btn.style.opacity = "0.4";
+      btn.title = "已鎖定此手機角色";
+    }
     btn.addEventListener("click", () => {
+      if (isLocked && name !== currentPlayer) {
+        alert(`這支手機已鎖定為「${currentPlayer}」；若要換人請先回儀表板解除鎖定。`);
+        return;
+      }
       currentPlayer = name;
       renderPlayerPills();
       if (typeof playSfx === "function") playSfx("correct");
     });
     playerPills.appendChild(btn);
   });
-  const sb = document.getElementById("startBtn");
+  const addRow = document.querySelector(".player-add"); if (addRow) { try { addRow.style.display = localStorage.getItem("yz_en_device_locked") === "1" ? "none" : "flex"; } catch(e){} } const sb = document.getElementById("startBtn");
   if (sb) sb.textContent = `以「${currentPlayer}」開始測驗`; yzApplyHeroTheme(currentPlayer);
   try { localStorage.setItem("yz_en_last_player", currentPlayer); } catch(e){}
 }
