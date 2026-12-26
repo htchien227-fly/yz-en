@@ -480,15 +480,42 @@ function playSfx(kind) {
 }
 
 function canSpeak() { return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined"; }
+let cachedEnVoice = null;
+function pickEnVoice() {
+  if (!canSpeak()) return null;
+  try {
+    const vs = window.speechSynthesis.getVoices() || [];
+    if (!vs.length) return cachedEnVoice;
+    cachedEnVoice = vs.find(v => /^en[-_]US$/i.test(v.lang))
+      || vs.find(v => /^en[-_]/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+  } catch (e) {}
+  return cachedEnVoice;
+}
+if (canSpeak()) {
+  pickEnVoice();
+  try { window.speechSynthesis.onvoiceschanged = pickEnVoice; } catch (e) {}
+}
+
 function stopSpeak() {
   if (speakFallbackTimer) { clearTimeout(speakFallbackTimer); speakFallbackTimer = null; }
-  if (canSpeak()) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  if (canSpeak()) {
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+  }
 }
 function speakWord(text, rate, onDone) {
   stopSpeak();
   if (!canSpeak()) { if (onDone) onDone(); return; }
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; u.rate = rate;
+  u.lang = "en-US";
+  const v = pickEnVoice();
+  if (v) u.voice = v;
+  u.rate = rate;
   let done = false;
   const finish = () => {
     if (done) return; done = true;
@@ -497,7 +524,7 @@ function speakWord(text, rate, onDone) {
   };
   u.onend = finish; u.onerror = finish;
   speakFallbackTimer = setTimeout(finish, 3200);
-  try { window.speechSynthesis.speak(u); } catch (e) { finish(); }
+  try { window.speechSynthesis.resume(); window.speechSynthesis.speak(u); } catch (e) { finish(); }
 }
 
 const playerPills = document.getElementById("playerPills");
