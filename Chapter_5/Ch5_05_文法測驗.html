@@ -207,10 +207,17 @@
     margin-top: 8px;
   }
   .btn-reset:hover { opacity: 0.92; }
+  .yz-back-bar{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+  .yz-back-link{display:inline-block;text-decoration:none;font-size:0.86rem;font-weight:700;color:#1e3a8a;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:999px;padding:5px 12px;}
+  .yz-back-link:hover{background:#dbeafe;border-color:#1e3a8a;}
+  .yz-player-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+  .yz-p-btn{border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:3px 10px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit;}
+  .yz-p-btn.active{background:#0f766e;color:#fff;border-color:#0f766e;}
 </style>
 </head>
 <body>
 <div class="container">
+  <div class="yz-back-bar"><a class="yz-back-link" href="../dashboard.html">← 回儀表板</a><div class="yz-player-bar" id="yzPlayerBar" title="選擇目前挑戰角色"></div></div>
   <div class="card">
     <h1>Chapter Five 文法基礎測驗（10 題標準版）</h1>
     <p class="sub">範圍：介系詞片語（with/in/by/on/from）・關係代名詞（who/which/that/whose）・that 限制・會考陷阱</p>
@@ -495,6 +502,33 @@ function showFinal() {
 
 document.getElementById("resetBtn").addEventListener("click", renderAll);
 renderAll();
+</script>
+<script>
+(function(){
+  const bar = document.getElementById("yzPlayerBar");
+  if (!bar) return;
+  const defaults = ["🗡️ 林克","👑 薩爾達","🌿 呀哈哈","🐗 加儂"];
+  let list = defaults;
+  try {
+    const saved = JSON.parse(localStorage.getItem("yz_en_ch5_players_v3") || localStorage.getItem("yz_en_ch6_players_v1") || "null");
+    if (Array.isArray(saved) && saved.length > 0) list = saved;
+  } catch (e) {}
+  let cur = defaults[0];
+  try { cur = localStorage.getItem("yz_en_last_player") || list[0]; } catch (e) {}
+  if (!list.includes(cur)) list = [cur, ...list];
+  function draw(){
+    bar.innerHTML = "";
+    list.forEach(name => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "yz-p-btn" + (name === cur ? " active" : "");
+      b.textContent = name;
+      b.onclick = () => { cur = name; try { localStorage.setItem("yz_en_last_player", name); } catch (e) {} draw(); };
+      bar.appendChild(b);
+    });
+  }
+  draw();
+})();
 </script>
 </body>
 </html>

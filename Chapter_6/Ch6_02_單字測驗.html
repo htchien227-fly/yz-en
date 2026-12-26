@@ -191,10 +191,17 @@
   th { background: #f1f5f9; }
   .badge-timeout { background: #fef3c7; color: #92400e; font-size: 0.78rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
   .badge-wrong { background: #fee2e2; color: #991b1b; font-size: 0.78rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+  .yz-back-bar{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+  .yz-back-link{display:inline-block;text-decoration:none;font-size:0.86rem;font-weight:700;color:#1e3a8a;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:999px;padding:5px 12px;}
+  .yz-back-link:hover{background:#dbeafe;border-color:#1e3a8a;}
+  .yz-player-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+  .yz-p-btn{border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:3px 10px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit;}
+  .yz-p-btn.active{background:#0f766e;color:#fff;border-color:#0f766e;}
 </style>
 </head>
 <body>
 <div class="container">
+  <div class="yz-back-bar"><a class="yz-back-link" href="../dashboard.html">← 回儀表板</a></div>
   <div id="startScreen" class="card">
     <h1>Ch6 單字 5 秒辨識測驗</h1>
     <p class="subtitle">題庫：定稿 src/vocab.csv（共 40 字／片語，其中 9 項為 ★ 手寫重點）</p>

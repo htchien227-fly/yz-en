@@ -302,7 +302,7 @@
     </div>
     <div class="comp-grid">
       <div class="comp-box">
-        <div class="comp-title">🔥 累積練習次數王</div>
+        <div class="comp-title">✨ 勤練 XP 經驗值王（每答對 1 題 +10）</div>
         <div id="compRuns"></div>
       </div>
       <div class="comp-box">
@@ -537,15 +537,16 @@ function renderAll() {
   const pStats = uniquePlayers.map(pName => {
     const pRecs = allRecords.filter(r => r.player === pName);
     const avgPct = Math.round(pRecs.reduce((s, r) => s + Number(r.pct || 0), 0) / pRecs.length);
-    const pSpeeds = pRecs.filter(r => r.avgSec !== null && r.avgSec !== undefined && !isNaN(r.avgSec));
+    const xp = pRecs.reduce((s, r) => s + Number(r.correct || 0) * 10, 0);
+    const pSpeeds = pRecs.filter(r => r.avgSec !== null && r.avgSec !== undefined && !isNaN(r.avgSec) && !(r.timeMode || "").includes("不限時"));
     const avgSpeed = pSpeeds.length > 0
       ? Number((pSpeeds.reduce((s, r) => s + Number(r.avgSec), 0) / pSpeeds.length).toFixed(2))
       : null;
     const streak = computeStreak(pRecs);
-    return { name: pName, runs: pRecs.length, avgPct, avgSpeed, streak };
+    return { name: pName, runs: pRecs.length, xp, avgPct, avgSpeed, streak };
   });
 
-  const maxRuns = pStats.length ? Math.max(...pStats.map(s => s.runs)) : 0;
+  const maxXp = pStats.length ? Math.max(...pStats.map(s => s.xp)) : 0;
   const maxPct = pStats.length ? Math.max(...pStats.map(s => s.avgPct)) : 0;
   const speedList = pStats.filter(s => s.avgSpeed !== null);
   const minSpeed = speedList.length ? Math.min(...speedList.map(s => s.avgSpeed)) : null;
@@ -556,7 +557,7 @@ function renderAll() {
   } else {
     pStats.forEach(st => {
       const badges = [];
-      if (st.runs === maxRuns && maxRuns > 0) badges.push("🔥 勤練王");
+      if (st.xp === maxXp && maxXp > 0) badges.push("✨ 勤練XP王");
       if (st.avgPct === maxPct && maxPct > 0) badges.push("🎯 精準王");
       if (minSpeed !== null && st.avgSpeed === minSpeed) badges.push("⚡ 極速王");
       if (st.streak === maxStreak && maxStreak > 0) badges.push("📅 毅力王");
@@ -568,10 +569,10 @@ function renderAll() {
       card.innerHTML = `
         <div class="p-card-name">${st.name}</div>
         <div class="p-card-stats">
+          <div>經驗值：<strong>${st.xp} XP</strong></div>
           <div>次數：<strong>${st.runs} 次</strong></div>
           <div>正確率：<strong>${st.avgPct}%</strong></div>
           <div>均秒：<strong>${st.avgSpeed !== null ? st.avgSpeed.toFixed(2) + "s" : "—"}</strong></div>
-          <div>連續：<strong>${st.streak} 天</strong></div>
         </div>
         ${badgeHtml}
       `;
@@ -596,7 +597,7 @@ function renderAll() {
       </div>
     `).join("");
   }
-  renderComp("compRuns", [...pStats].sort((a, b) => b.runs - a.runs), s => s.runs, s => (s.runs / (maxRuns || 1)) * 100, v => `${v} 次`);
+  renderComp("compRuns", [...pStats].sort((a, b) => b.xp - a.xp), s => s.xp, s => (s.xp / (maxXp || 1)) * 100, v => `${v} XP`);
   renderComp("compPct", [...pStats].sort((a, b) => b.avgPct - a.avgPct), s => s.avgPct, s => s.avgPct, v => `${v}%`);
   renderComp("compSpeed", [...speedList].sort((a, b) => a.avgSpeed - b.avgSpeed), s => s.avgSpeed, s => ((minSpeed || 1) / s.avgSpeed) * 100, v => `${v.toFixed(2)}s`);
   renderComp("compStreak", [...pStats].sort((a, b) => b.streak - a.streak), s => s.streak, s => (s.streak / (maxStreak || 1)) * 100, v => `${v} 天`);
