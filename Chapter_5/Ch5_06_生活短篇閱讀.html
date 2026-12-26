@@ -190,6 +190,11 @@
   .yz-player-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:6px 10px;}
   .yz-p-btn{border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:3px 10px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit;}
   .yz-p-btn.active{background:#0f766e;color:#fff;border-color:#0f766e;}
+  body{transition:background 0.25s ease;}
+  body[data-hero="link"]  { --primary:#15803d; --primary-light:#dcfce7; --accent:#0f766e; background:linear-gradient(160deg,#ecfdf5 0%,#dcfce7 55%,#fef9c3 100%); }
+  body[data-hero="zelda"] { --primary:#6d28d9; --primary-light:#ede9fe; --accent:#b45309; background:linear-gradient(160deg,#f5f3ff 0%,#ede9fe 55%,#fef3c7 100%); }
+  body[data-hero="korok"] { --primary:#047857; --primary-light:#d1fae5; --accent:#d97706; background:linear-gradient(160deg,#f0fdf4 0%,#d1fae5 50%,#ffedd5 100%); }
+  body[data-hero="ganon"] { --primary:#991b1b; --primary-light:#fee2e2; --accent:#334155; background:linear-gradient(160deg,#f1f5f9 0%,#e2e8f0 55%,#fee2e2 100%); }
 </style>
 </head>
 <body>
@@ -456,7 +461,11 @@ render();
   let cur = defaults[0];
   try { cur = localStorage.getItem("yz_en_last_player") || list[0]; } catch (e) {}
   if (!list.includes(cur)) list = [cur, ...list];
-  function draw(){
+  function yzApplyHeroTheme(name){
+  const n = String(name || "");
+  const h = n.includes("薩爾達") ? "zelda" : n.includes("呀哈哈") ? "korok" : n.includes("加儂") ? "ganon" : n.includes("林克") ? "link" : "";
+  if (h) document.body.setAttribute("data-hero", h); else document.body.removeAttribute("data-hero");
+}function draw(){ yzApplyHeroTheme(cur);
     bar.innerHTML = "<span style=\"font-size:0.82rem;font-weight:800;color:#92400e;\">🎮 你現在是：</span>";
     list.forEach(name => {
       const b = document.createElement("button");

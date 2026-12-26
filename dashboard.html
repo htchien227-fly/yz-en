@@ -26,7 +26,12 @@
     padding: 18px 14px 48px;
     display: flex;
     justify-content: center;
+    transition: background 0.25s ease;
   }
+  body[data-hero="link"]  { --primary:#15803d; --primary-light:#dcfce7; --accent:#0f766e; --bg:linear-gradient(160deg,#ecfdf5 0%,#dcfce7 55%,#fef9c3 100%); }
+  body[data-hero="zelda"] { --primary:#6d28d9; --primary-light:#ede9fe; --accent:#b45309; --bg:linear-gradient(160deg,#f5f3ff 0%,#ede9fe 55%,#fef3c7 100%); }
+  body[data-hero="korok"] { --primary:#047857; --primary-light:#d1fae5; --accent:#d97706; --bg:linear-gradient(160deg,#f0fdf4 0%,#d1fae5 50%,#ffedd5 100%); }
+  body[data-hero="ganon"] { --primary:#991b1b; --primary-light:#fee2e2; --accent:#334155; --bg:linear-gradient(160deg,#f1f5f9 0%,#e2e8f0 55%,#fee2e2 100%); }
   .container { width: 100%; max-width: 960px; }
   .card {
     background: var(--card);
@@ -537,6 +542,11 @@ function computeStreak(records) {
 
 function renderAll() {
   resolveSelectedPlayer();
+  (function applyHeroTheme(name){
+    if (!name || name === "ALL") { document.body.removeAttribute("data-hero"); return; }
+    const h = name.includes("薩爾達") ? "zelda" : name.includes("呀哈哈") ? "korok" : name.includes("加儂") ? "ganon" : name.includes("林克") ? "link" : "";
+    if (h) document.body.setAttribute("data-hero", h); else document.body.removeAttribute("data-hero");
+  })(selectedPlayer);
   // Top hero switcher (always shows default 4 Zelda heroes + any custom players from records)
   const baseHeroes = ["🗡️ 林克", "👑 薩爾達", "🌿 呀哈哈", "🐗 加儂"];
   const recordPlayers = [...new Set(allRecords.map(r => r.player).filter(Boolean))];
