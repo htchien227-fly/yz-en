@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ch5 生活短篇閱讀與聽力（B → B+ 加強）</title>
+<title>Ch5 生活短篇閱讀與聽力（穩健加強）</title>
 <style>
   :root {
     --primary: #1d4ed8;
@@ -189,7 +189,7 @@
 <body>
 <div class="container">
   <div class="card">
-    <h1>Ch5 生活短篇閱讀與聽力（B → B+ 加強）</h1>
+    <h1>Ch5 生活短篇閱讀與聽力（穩健加強）</h1>
     <p class="sub">結合 Chapter Five 單字與文法（<code>with / in / whose / that</code>），模擬會考生活短對話！</p>
 
     <div class="controls">
@@ -400,7 +400,7 @@ function render() {
           document.querySelectorAll(".q-card").forEach((c, i) => { if (c.classList.contains("done-wrong")) wrongLabels.push(`Q${i + 1}`); });
           fetch("https://script.google.com/macros/s/AKfycbwNex2x8G-YD6AMdOYf52Qk1HUcuVvVQ_cbwYOdo57wc8qAgXxuhZe8OZF9e67FNzGb/exec", { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token: "yz2026", chapter: "Ch5", quizType: "短篇閱讀", player, correct: score, total: QUESTIONS.length, pct: Math.round((score / QUESTIONS.length) * 100), avgSec: null, fastestSec: null, timeMode: "聽讀3題", wrongItems: wrongLabels }) }).catch(() => {});
           resultMsg.textContent = score === 3
-            ? "🎉 3 / 3 全對！短篇閱讀與聽力完全掌握，B+ 穩穩的！"
+            ? "🎉 3 / 3 全對！短篇閱讀與聽力完全掌握，穩健達標！"
             : `得分 ${score} / 3。可以點「隱藏英文」再聽一次，抓關鍵字就會越來越準！`;
         }
       });
