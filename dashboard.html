@@ -22,6 +22,8 @@
   body {
     font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
     background: var(--bg);
+    background-attachment: fixed;
+    min-height: 100vh;
     color: var(--text);
     padding: 18px 14px 48px;
     display: flex;
@@ -222,6 +224,58 @@
     color: #334155;
     margin-right: 2px;
   }
+  .lock-btn {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: auto;
+  }
+  .lock-btn.locked {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .first-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 9999;
+  }
+  .first-modal-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 24px 20px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  }
+  .first-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .first-hero-btn {
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 14px 8px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #0f172a;
+  }
+  .first-hero-btn:hover { border-color: var(--primary); background: var(--primary-light); }
   details.cfg {
     margin-top: 12px;
     background: #f8fafc;
@@ -275,6 +329,7 @@
     <div class="top-player-bar">
       <span class="top-player-label">🎮 目前角色：</span>
       <div class="pill-filter" id="topPlayerSwitcher"></div>
+      <button type="button" class="lock-btn" id="lockDeviceBtn">🔓 鎖定此手機</button>
     </div>
 
     <details class="cfg">
@@ -433,13 +488,14 @@ const DEMO_RECORDS = [
 
 let allRecords = [];
 const DEVICE_PLAYER_KEY = "yz_en_last_player";
+const DEVICE_LOCKED_KEY = "yz_en_device_locked";
+function isDeviceLocked() {
+  try { return localStorage.getItem(DEVICE_LOCKED_KEY) === "1"; } catch (e) { return false; }
+}
 function getInitialPlayer() {
   try {
     const qp = new URLSearchParams(window.location.search).get("player");
-    if (qp) {
-      localStorage.setItem("yz_en_player_query", qp);
-      return qp;
-    }
+    if (qp) return qp;
     return localStorage.getItem(DEVICE_PLAYER_KEY) || "ALL";
   } catch (e) {
     return "ALL";
@@ -552,6 +608,26 @@ function renderAll() {
   const recordPlayers = [...new Set(allRecords.map(r => r.player).filter(Boolean))];
   const switcherPlayers = ["ALL", ...new Set([...baseHeroes, ...recordPlayers])];
   const topSwitcher = document.getElementById("topPlayerSwitcher");
+  const locked = isDeviceLocked();
+  const lockBtn = document.getElementById("lockDeviceBtn");
+  if (lockBtn) {
+    lockBtn.classList.toggle("locked", locked);
+    lockBtn.textContent = locked ? "🔒 已鎖定此手機（點此解鎖）" : "🔓 鎖定此手機角色";
+    lockBtn.onclick = () => {
+      if (locked) {
+        if (!confirm("確定要解除這支手機的角色鎖定嗎？")) return;
+        try { localStorage.removeItem(DEVICE_LOCKED_KEY); } catch (e) {}
+      } else {
+        if (selectedPlayer === "ALL") { alert("請先點選一位角色（例如 林克／薩爾達），再按鎖定喔！"); return; }
+        try {
+          localStorage.setItem(DEVICE_PLAYER_KEY, selectedPlayer);
+          localStorage.setItem(DEVICE_LOCKED_KEY, "1");
+        } catch (e) {}
+      }
+      renderAll();
+    };
+  }
+
   topSwitcher.innerHTML = "";
   switcherPlayers.forEach(p => {
     const b = document.createElement("button");
@@ -559,6 +635,10 @@ function renderAll() {
     b.className = `pill ${selectedPlayer === p ? "active" : ""}`;
     b.textContent = p === "ALL" ? "全部選手" : p;
     b.addEventListener("click", () => {
+      if (locked && p !== selectedPlayer) {
+        alert(`這支手機已鎖定為「${selectedPlayer}」；若要換人請先點右側「🔒 已鎖定」解鎖。`);
+        return;
+      }
       selectedPlayer = p;
       try { if (p === "ALL") localStorage.removeItem(DEVICE_PLAYER_KEY); else localStorage.setItem(DEVICE_PLAYER_KEY, p); } catch (e) {}
       renderAll();
@@ -762,6 +842,40 @@ loadConfig();
 allRecords = loadCache();
 renderAll();
 if (apiUrlInput.value.trim()) syncFromCloud();
+
+// First-visit modal: let each phone pick & lock its hero once!
+(function checkFirstVisitHero(){
+  try {
+    if (localStorage.getItem(DEVICE_PLAYER_KEY) || new URLSearchParams(window.location.search).get("player")) return;
+  } catch (e) { return; }
+  const heroes = ["🗡️ 林克", "👑 薩爾達", "🌿 呀哈哈", "🐗 加儂"];
+  const m = document.createElement("div");
+  m.className = "first-modal";
+  m.innerHTML = `
+    <div class="first-modal-card">
+      <div style="font-size:1.25rem; font-weight:800; color:#0f172a;">🎮 第一次開啟：你是哪位角色？</div>
+      <div style="font-size:0.86rem; color:#475569; margin-top:5px;">選好後會自動鎖定在這支手機，並套用你的專屬佈景！</div>
+      <div class="first-hero-grid">
+        ${heroes.map(h => `<button type="button" class="first-hero-btn" data-hero-name="${h}">${h}</button>`).join("")}
+      </div>
+      <button type="button" id="skipHeroPick" style="margin-top:12px; background:none; border:none; color:#64748b; font-size:0.82rem; cursor:pointer; text-decoration:underline;">先不鎖定（看全部選手）</button>
+    </div>
+  `;
+  document.body.appendChild(m);
+  m.querySelectorAll(".first-hero-btn").forEach(btn => {
+    btn.onclick = () => {
+      const chosen = btn.dataset.heroName;
+      selectedPlayer = chosen;
+      try {
+        localStorage.setItem(DEVICE_PLAYER_KEY, chosen);
+        localStorage.setItem(DEVICE_LOCKED_KEY, "1");
+      } catch (e) {}
+      m.remove();
+      renderAll();
+    };
+  });
+  m.querySelector("#skipHeroPick").onclick = () => m.remove();
+})();
 </script>
 </body>
 </html>
