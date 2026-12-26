@@ -393,9 +393,9 @@ const CHAPTERS = [
     id: "Ch5",
     title: "Chapter 5｜介系詞片語 & 關係代名詞（主格／whose）",
     items: [
-      { label: "01 單字表 PDF", href: "Chapter_5/Ch5_01_單字表.pdf", type: null },
+      { label: "01 單字表", href: "Chapter_5/Ch5_01_單字表.html", type: "web" },
       { label: "02 單字測驗", href: "Chapter_5/Ch5_02_單字測驗.html", type: "單字測驗" },
-      { label: "03 文法講義 PDF", href: "Chapter_5/Ch5_03_文法講義.pdf", type: null },
+      { label: "03 文法講義", href: "Chapter_5/Ch5_03_文法講義.html", type: "web" },
       { label: "04 5分鐘檢核", href: "Chapter_5/Ch5_04_文法5分鐘檢核.html", type: "5分鐘檢核" },
       { label: "05 文法測驗", href: "Chapter_5/Ch5_05_文法測驗.html", type: "文法測驗" },
       { label: "06 生活短篇閱讀", href: "Chapter_5/Ch5_06_生活短篇閱讀.html", type: "短篇閱讀" }
@@ -405,9 +405,9 @@ const CHAPTERS = [
     id: "Ch6",
     title: "Chapter 6｜受格關代・關係副詞・複合關代 what",
     items: [
-      { label: "01 單字表 PDF", href: "Chapter_6/Ch6_01_單字表.pdf", type: null },
+      { label: "01 單字表", href: "Chapter_6/Ch6_01_單字表.html", type: "web" },
       { label: "02 單字測驗", href: "Chapter_6/Ch6_02_單字測驗.html", type: "單字測驗" },
-      { label: "03 文法講義 PDF", href: "Chapter_6/Ch6_03_文法講義.pdf", type: null },
+      { label: "03 文法講義", href: "Chapter_6/Ch6_03_文法講義.html", type: "web" },
       { label: "04 5分鐘檢核", href: "Chapter_6/Ch6_04_文法5分鐘檢核.html", type: "5分鐘檢核" },
       { label: "05 文法測驗", href: "Chapter_6/Ch6_05_文法測驗.html", type: "文法測驗" },
       { label: "06 生活短篇閱讀", href: "Chapter_6/Ch6_06_生活短篇閱讀.html", type: "短篇閱讀" }
@@ -675,8 +675,8 @@ function renderAll() {
     const div = document.createElement("div");
     div.className = "ch-card";
     const linksHtml = ch.items.map(it => {
-      const done = it.type && recs.some(r => r.chapter === ch.id && r.quizType === it.type);
-      return `<a class="ch-link ${done ? "done" : ""}" href="${it.href}"${it.type ? "" : ' target="_blank" rel="noopener"'}>${done ? "✅ " : ""}${it.label}</a>`;
+      const done = it.type && it.type !== "web" && recs.some(r => r.chapter === ch.id && r.quizType === it.type);
+      return `<a class="ch-link ${done ? "done" : ""}" href="${it.href}">${done ? "✅ " : ""}${it.label}</a>`;
     }).join("");
     div.innerHTML = `<div class="ch-title">${ch.title}</div><div class="ch-links">${linksHtml}</div>`;
     chGrid.appendChild(div);

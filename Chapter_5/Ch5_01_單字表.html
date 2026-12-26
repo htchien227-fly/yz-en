@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>國中英文 Chapter Five 核心單字表</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 12mm 12mm 12mm 12mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    color: #1f2937;
+    background: #fff;
+    font-size: 9.5pt;
+    line-height: 1.35;
+  }
+  .page {
+    width: 100%;
+    page-break-after: always;
+  }
+  .page:last-child {
+    page-break-after: auto;
+  }
+  header {
+    border-bottom: 2.5px solid #1e3a8a;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  header h1 {
+    font-size: 14pt;
+    color: #1e3a8a;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  header .sub {
+    font-size: 8.5pt;
+    color: #475569;
+    font-weight: 600;
+  }
+  .badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 8.5pt;
+    font-weight: 700;
+  }
+  .section-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    background: #f1f5f9;
+    border-left: 3.5px solid #2563eb;
+    padding: 3px 8px;
+    margin-bottom: 7px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  thead th {
+    background: #1e3a8a;
+    color: #ffffff;
+    font-size: 8.2pt;
+    font-weight: 700;
+    text-align: left;
+    padding: 4px 6px;
+    border: 1px solid #1e3a8a;
+  }
+  tbody td {
+    border: 1px solid #cbd5e1;
+    padding: 6.5px 6px;
+    vertical-align: middle;
+    word-wrap: break-word;
+  }
+  tbody tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .w {
+    width: 42%;
+    font-family: "Segoe UI", "Calibri", "Microsoft JhengHei", sans-serif;
+    font-weight: 700;
+    font-size: 9.5pt;
+    color: #0f172a;
+  }
+  .p {
+    width: 19%;
+    font-size: 7.5pt;
+    color: #475569;
+    text-align: center;
+    font-style: italic;
+    white-space: nowrap;
+  }
+  .m {
+    width: 39%;
+    font-size: 8.9pt;
+    color: #1e293b;
+  }
+  .star {
+    color: #d97706;
+    font-size: 8.5pt;
+    margin-right: 2px;
+  }
+  .tip-box {
+    margin-top: 10px;
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    background: #eff6ff;
+    border-radius: 4px;
+    font-size: 8.2pt;
+    color: #1e3a8a;
+  }
+  footer {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.8pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 4px;
+  }
+</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    .web-bar {
+      max-width: 820px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+    .web-btn {
+      text-decoration: none;
+      font-size: 9pt;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: #1e3a8a;
+      border: 1.5px solid #cbd5e1;
+      cursor: pointer;
+    }
+    .web-btn.primary {
+      background: #1e3a8a;
+      color: #fff;
+      border-color: #1e3a8a;
+    }
+    @media screen {
+      body { background: #e2e8f0; padding: 12px 10px 30px; }
+      .page {
+        max-width: 820px;
+        margin: 0 auto 16px;
+        background: #fff;
+        padding: 18px 18px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(15,23,42,0.08);
+      }
+      .cols, .grid2 { overflow-x: auto; }
+    }
+    @media screen and (max-width: 680px) {
+      .cols, .grid2 { grid-template-columns: 1fr !important; gap: 10px !important; }
+      body { font-size: 10pt !important; padding: 8px 6px 24px; }
+      .page { padding: 14px 12px; }
+    }
+    @media print {
+      .web-bar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="web-bar"><a class="web-btn" href="../dashboard.html">← 回儀表板</a><div style="display:flex;gap:6px;"><a class="web-btn primary" href="Ch5_01_單字表.pdf" target="_blank" rel="noopener">📄 下載 A4 PDF</a><button type="button" class="web-btn" onclick="window.print()">🖨 列印</button></div></div>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <header>
+    <div>
+      <h1>Chapter Five 核心單字表（1/2）</h1>
+      <div class="sub">主題：介系詞片語與關係代名詞｜手寫重點標記（★）優先熟記</div>
+    </div>
+    <div class="badge">⏱ 5 秒中文辨識</div>
+  </header>
+
+  <div class="section-title">A. 必考重點單字與片語（共 22 項，含手寫補充 ★）</div>
+  <div class="cols">
+    <table>
+      <thead><tr><th class="w">英文單字／片語</th><th class="p">詞性</th><th class="m">中文釋義</th></tr></thead>
+      <tbody>
+        <tr><td class="w"><span class="star">★</span>beard</td><td class="p">n.</td><td class="m">鬍子</td></tr>
+        <tr><td class="w"><span class="star">★</span>costume</td><td class="p">n.</td><td class="m">戲服／服裝</td></tr>
+        <tr><td class="w"><span class="star">★</span>besides</td><td class="p">prep./adv.</td><td class="m">此外（除……外還有）</td></tr>
+        <tr><td class="w"><span class="star">★</span>lid</td><td class="p">n.</td><td class="m">蓋子</td></tr>
+        <tr><td class="w"><span class="star">★</span>deal with</td><td class="p">phr.</td><td class="m">處理</td></tr>
+        <tr><td class="w"><span class="star">★</span>bald</td><td class="p">adj.</td><td class="m">禿的</td></tr>
+        <tr><td class="w"><span class="star">★</span>postcard</td><td class="p">n.</td><td class="m">明信片</td></tr>
+        <tr><td class="w"><span class="star">★</span>envelope</td><td class="p">n.</td><td class="m">信封</td></tr>
+        <tr><td class="w"><span class="star">★</span>integrate into</td><td class="p">phr.</td><td class="m">融入</td></tr>
+        <tr><td class="w"><span class="star">★</span>culture</td><td class="p">n.</td><td class="m">文化</td></tr>
+        <tr><td class="w"><span class="star">★</span>paint</td><td class="p">n.</td><td class="m">油漆</td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <thead><tr><th class="w">英文單字／片語</th><th class="p">詞性</th><th class="m">中文釋義</th></tr></thead>
+      <tbody>
+        <tr><td class="w"><span class="star">★</span>natural</td><td class="p">adj.</td><td class="m">天然的</td></tr>
+        <tr><td class="w"><span class="star">★</span>pollute</td><td class="p">v.</td><td class="m">汙染</td></tr>
+        <tr><td class="w"><span class="star">★</span>trade</td><td class="p">n./v.</td><td class="m">貿易</td></tr>
+        <tr><td class="w"><span class="star">★</span>treasure</td><td class="p">n.</td><td class="m">寶藏</td></tr>
+        <tr><td class="w"><span class="star">★</span>unusual</td><td class="p">adj.</td><td class="m">不尋常的</td></tr>
+        <tr><td class="w"><span class="star">★</span>mail carrier</td><td class="p">n.</td><td class="m">郵差</td></tr>
+        <tr><td class="w"><span class="star">★</span>package</td><td class="p">n.</td><td class="m">包裹</td></tr>
+        <tr><td class="w"><span class="star">★</span>sign</td><td class="p">v.</td><td class="m">簽收／簽名</td></tr>
+        <tr><td class="w"><span class="star">★</span>be known for</td><td class="p">phr.</td><td class="m">以……聞名（事物）</td></tr>
+        <tr><td class="w"><span class="star">★</span>be known as</td><td class="p">phr.</td><td class="m">以……聞名（身分）</td></tr>
+        <tr><td class="w"><span class="star">★</span>be known to</td><td class="p">phr.</td><td class="m">為……所知（對象）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip-box">
+    <strong>5 秒辨識提醒：</strong>遮住右側中文，由上往下快速掃過，看到單字 5 秒內必須說出中文。<strong>★</strong> 為課堂手寫補充重點字，建議優先練熟。
+  </div>
+
+  <div class="section-title" style="margin-top: 12px;">B. 搭配考題高頻易混淆配對（快查）</div>
+  <div class="cols">
+    <table>
+      <thead><tr><th class="w">比較組合</th><th class="p">差異</th><th class="m">精簡中文辨識</th></tr></thead>
+      <tbody>
+        <tr><td class="w">beside / besides</td><td class="p">prep.</td><td class="m">在旁邊 / 此外</td></tr>
+        <tr><td class="w">above / below</td><td class="p">prep.</td><td class="m">在上方 / 在下方（無接觸）</td></tr>
+        <tr><td class="w">with / in</td><td class="p">prep.</td><td class="m">特徵配件 / 顏色服飾</td></tr>
+        <tr><td class="w">by / on + a</td><td class="p">prep.</td><td class="m">直接接交通 / 加冠詞接交通</td></tr>
+        <tr><td class="w">a dozen / dozens of</td><td class="p">phr.</td><td class="m">一打 / 數十個</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th class="w">比較組合</th><th class="p">差異</th><th class="m">精簡中文辨識</th></tr></thead>
+      <tbody>
+        <tr><td class="w">between A and B</td><td class="p">phr.</td><td class="m">在兩者之間</td></tr>
+        <tr><td class="w">across from</td><td class="p">phr.</td><td class="m">在……對面</td></tr>
+        <tr><td class="w">at most</td><td class="p">phr.</td><td class="m">至多／最多</td></tr>
+        <tr><td class="w">in need</td><td class="p">phr.</td><td class="m">需要幫助的</td></tr>
+        <tr><td class="w">after all</td><td class="p">phr.</td><td class="m">畢竟</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <span>國中英文會考複習｜Chapter Five（來源：vocab.csv 定稿）</span>
+    <span>第 1 頁／共 2 頁</span>
+  </footer>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <header>
+    <div>
+      <h1>Chapter Five 核心單字表（2/2）</h1>
+      <div class="sub">主題：介系詞片語與關係代名詞｜核心詞彙＋常見句型搭配</div>
+    </div>
+    <div class="badge">⏱ 5 秒中文辨識</div>
+  </header>
+
+  <div class="section-title">C. 單元核心字彙（共 15 項，選擇題高頻）</div>
+  <div class="cols">
+    <table>
+      <thead><tr><th class="w">英文單字／片語</th><th class="p">詞性</th><th class="m">中文釋義</th></tr></thead>
+      <tbody>
+        <tr><td class="w">product</td><td class="p">n.</td><td class="m">產品</td></tr>
+        <tr><td class="w">profit</td><td class="p">n.</td><td class="m">利潤</td></tr>
+        <tr><td class="w">promotion</td><td class="p">n.</td><td class="m">促銷／晉升</td></tr>
+        <tr><td class="w">message</td><td class="p">n.</td><td class="m">訊息</td></tr>
+        <tr><td class="w">medicine</td><td class="p">n.</td><td class="m">藥</td></tr>
+        <tr><td class="w">method</td><td class="p">n.</td><td class="m">方法</td></tr>
+        <tr><td class="w">opinion</td><td class="p">n.</td><td class="m">意見</td></tr>
+        <tr><td class="w">pattern</td><td class="p">n.</td><td class="m">模式／圖案</td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <thead><tr><th class="w">英文單字／片語</th><th class="p">詞性</th><th class="m">中文釋義</th></tr></thead>
+      <tbody>
+        <tr><td class="w">tradition</td><td class="p">n.</td><td class="m">傳統</td></tr>
+        <tr><td class="w">lollipop</td><td class="p">n.</td><td class="m">棒棒糖</td></tr>
+        <tr><td class="w">knowledge</td><td class="p">n.</td><td class="m">知識</td></tr>
+        <tr><td class="w">center</td><td class="p">n.</td><td class="m">中心</td></tr>
+        <tr><td class="w">amazing</td><td class="p">adj.</td><td class="m">令人驚訝的</td></tr>
+        <tr><td class="w">wise</td><td class="p">adj.</td><td class="m">明智的</td></tr>
+        <tr><td class="w">hobby</td><td class="p">n.</td><td class="m">嗜好</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top: 12px;">D. 本課必背介系詞片語與固定搭配</div>
+  <div class="cols">
+    <table>
+      <thead><tr><th class="w">常用片語</th><th class="p">類別</th><th class="m">中文釋義</th></tr></thead>
+      <tbody>
+        <tr><td class="w">in common</td><td class="p">phr.</td><td class="m">有共通點</td></tr>
+        <tr><td class="w">be filled with</td><td class="p">phr.</td><td class="m">充滿……</td></tr>
+        <tr><td class="w">be crazy about</td><td class="p">phr.</td><td class="m">對……著迷</td></tr>
+        <tr><td class="w">be famous for</td><td class="p">phr.</td><td class="m">以……聞名</td></tr>
+        <tr><td class="w">belong to</td><td class="p">phr.</td><td class="m">屬於……</td></tr>
+        <tr><td class="w">keep ... from V-ing</td><td class="p">phr.</td><td class="m">阻止／避免……</td></tr>
+        <tr><td class="w">to one's surprise</td><td class="p">phr.</td><td class="m">令某人驚訝的是</td></tr>
+        <tr><td class="w">in one's opinion</td><td class="p">phr.</td><td class="m">依某人的意見</td></tr>
+      </tbody>
+    </table>
+
+    <table>
+      <thead><tr><th class="w">常用片語</th><th class="p">類別</th><th class="m">中文釋義</th></tr></thead>
+      <tbody>
+        <tr><td class="w">get lost</td><td class="p">phr.</td><td class="m">迷路</td></tr>
+        <tr><td class="w">have a crush on</td><td class="p">phr.</td><td class="m">迷戀／暗戀……</td></tr>
+        <tr><td class="w">rise above</td><td class="p">phr.</td><td class="m">克服／超越</td></tr>
+        <tr><td class="w">pass by</td><td class="p">phr.</td><td class="m">經過</td></tr>
+        <tr><td class="w">in time</td><td class="p">phr.</td><td class="m">及時</td></tr>
+        <tr><td class="w">on time</td><td class="p">phr.</td><td class="m">準時</td></tr>
+        <tr><td class="w">at the end of</td><td class="p">phr.</td><td class="m">在……的最後</td></tr>
+        <tr><td class="w">at the bottom of</td><td class="p">phr.</td><td class="m">在……的底部</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip-box">
+    <strong>會考搭配提醒：</strong><code>in time</code>（及時、來得及）vs <code>on time</code>（準時）；<code>keep A from V-ing</code> 後面要接動名詞 <strong>V-ing</strong>；<code>be known for</code> 接特色／事物，<code>be known as</code> 接身分／職稱，<code>be known to</code> 接對象。
+  </div>
+
+  <footer>
+    <span>國中英文會考複習｜Chapter Five（來源：vocab.csv 定稿）</span>
+    <span>第 2 頁／共 2 頁</span>
+  </footer>
+</div>
+
+</body>
+</html>

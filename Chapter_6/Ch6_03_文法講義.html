@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>Ch6 文法重點講義</title>
+<style>
+  @page { size: A4 portrait; margin: 9mm 11mm 9mm 11mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    color: #1f2937;
+    background: #fff;
+    font-size: 8.5pt;
+    line-height: 1.35;
+  }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  header {
+    border-bottom: 2.5px solid #0f766e;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  header h1 { font-size: 14.5pt; color: #0f766e; font-weight: 800; }
+  header .meta { font-size: 8.1pt; color: #475569; font-weight: 600; }
+  h2 {
+    font-size: 10.2pt;
+    color: #0f172a;
+    background: #f0fdfa;
+    border-left: 4px solid #0f766e;
+    padding: 3px 9px;
+    margin: 7px 0 4px 0;
+  }
+  h3 { font-size: 9pt; color: #115e59; margin: 5px 0 2px 0; }
+  p { margin-bottom: 4px; }
+  ul, ol { margin-left: 16px; margin-bottom: 4px; }
+  li { margin-bottom: 2px; }
+  .formula-box {
+    background: #f8fafc;
+    border: 1.5px solid #0f766e;
+    border-radius: 6px;
+    padding: 5px 9px;
+    margin: 4px 0;
+  }
+  .formula-box .line { font-weight: 700; color: #0f766e; font-size: 8.7pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4px 0 5px 0; font-size: 8.1pt; }
+  th { background: #0f766e; color: #fff; padding: 3.5px 6px; text-align: left; border: 1px solid #0f766e; }
+  td { border: 1px solid #cbd5e1; padding: 3.5px 6px; vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  .trap-box {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-left: 4px solid #dc2626;
+    border-radius: 4px;
+    padding: 5px 9px;
+    margin: 5px 0;
+    font-size: 8.4pt;
+  }
+  .trap-box strong { color: #b91c1c; }
+  .tip-box {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-left: 4px solid #2563eb;
+    border-radius: 4px;
+    padding: 5px 9px;
+    margin: 5px 0;
+    font-size: 8.4pt;
+  }
+  .tip-box strong { color: #1d4ed8; }
+  code {
+    font-family: "Consolas", "Segoe UI", monospace;
+    background: #f1f5f9;
+    padding: 0 3px;
+    border-radius: 3px;
+    font-size: 8.3pt;
+    color: #0f172a;
+  }
+  .en { font-family: "Segoe UI", "Calibri", "Microsoft JhengHei", sans-serif; color: #0f172a; }
+  .wrong { color: #dc2626; text-decoration: line-through; }
+  .right { color: #047857; font-weight: 700; }
+  .quiz-item {
+    margin-bottom: 4.5px;
+    padding: 4px 7px;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    background: #fff;
+  }
+  .quiz-q { font-weight: 600; margin-bottom: 1.5px; font-size: 8.5pt; }
+  .quiz-opts { color: #334155; font-size: 8.1pt; }
+  .ans-table td { font-size: 7.9pt; padding: 3px 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  footer {
+    margin-top: 6px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 3px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.4pt;
+    color: #64748b;
+  }
+</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    .web-bar {
+      max-width: 820px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+    .web-btn {
+      text-decoration: none;
+      font-size: 9pt;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: #1e3a8a;
+      border: 1.5px solid #cbd5e1;
+      cursor: pointer;
+    }
+    .web-btn.primary {
+      background: #1e3a8a;
+      color: #fff;
+      border-color: #1e3a8a;
+    }
+    @media screen {
+      body { background: #e2e8f0; padding: 12px 10px 30px; }
+      .page {
+        max-width: 820px;
+        margin: 0 auto 16px;
+        background: #fff;
+        padding: 18px 18px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(15,23,42,0.08);
+      }
+      .cols, .grid2 { overflow-x: auto; }
+    }
+    @media screen and (max-width: 680px) {
+      .cols, .grid2 { grid-template-columns: 1fr !important; gap: 10px !important; }
+      body { font-size: 10pt !important; padding: 8px 6px 24px; }
+      .page { padding: 14px 12px; }
+    }
+    @media print {
+      .web-bar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="web-bar"><a class="web-btn" href="../dashboard.html">← 回儀表板</a><div style="display:flex;gap:6px;"><a class="web-btn primary" href="Ch6_03_文法講義.pdf" target="_blank" rel="noopener">📄 下載 A4 PDF</a><button type="button" class="web-btn" onclick="window.print()">🖨 列印</button></div></div>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <header>
+    <div>
+      <h1>Chapter Six 文法重點講義</h1>
+      <div class="meta">獨立自足複習版｜台灣 108 課綱・國中會考核心</div>
+    </div>
+    <div class="meta">受格關代・關係副詞・複合關代 what</div>
+  </header>
+
+  <h2>一、主格 vs 受格關係代名詞（最大關鍵：可不可以省？）</h2>
+  <table>
+    <thead>
+      <tr><th style="width:15%">格位</th><th style="width:22%">句型公式</th><th style="width:18%">可否省略？</th><th style="width:19%">動詞單複數看誰？</th><th style="width:26%">例句</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>主格關代</strong><br>（當主詞）</td>
+        <td>先行詞 ＋ <code>who / which / that</code> ＋ <strong>V</strong></td>
+        <td><strong class="wrong">不可省</strong></td>
+        <td>看前面的<strong>先行詞</strong></td>
+        <td class="en">The car <strong>which broke down</strong> belongs to my uncle.</td>
+      </tr>
+      <tr>
+        <td><strong>受格關代</strong><br>（當受詞）</td>
+        <td>先行詞 ＋ <code>whom / who / which / that</code> ＋ <strong>S ＋ V</strong></td>
+        <td><strong class="right">可省略</strong><br>（介系詞後不可省）</td>
+        <td>看關代後的<strong>主詞 S</strong></td>
+        <td class="en">The movie <strong>(which) you recommended</strong> was amazing.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="tip-box">
+    <strong>一秒判斷省略法：</strong>關代後面直接接<strong>動詞 (V)</strong> → 主格（<strong>不可省</strong>）；關代後面先出現<strong>另一個主詞 (S + V)</strong> → 受格（<strong>可省！</strong>）。但若前面緊貼介系詞（如 <code>from whom</code>、<code>in which</code>），就<strong>不可省略且不能用 that</strong>！
+  </div>
+
+  <h2>二、判斷 <code>that</code> 子句：名詞子句 vs 形容詞子句</h2>
+  <table>
+    <thead>
+      <tr><th style="width:18%">子句類型</th><th style="width:28%">判斷公式</th><th style="width:54%">例句與辨識重點</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>名詞子句</strong><br>（「一件事」）</td>
+        <td><code>that</code> ＋ <strong>完整句子</strong><br>（不缺主詞也不缺受詞）</td>
+        <td class="en">• I don't know <strong>that the company sells its products internationally</strong>.<br>• <strong>That she wants to join the game</strong> is not news.</td>
+      </tr>
+      <tr>
+        <td><strong>形容詞子句</strong><br>（修飾前面名詞）</td>
+        <td>先行詞 ＋ <code>that</code> ＋ <strong>不完整句子</strong><br>（缺主詞 S 或缺受詞 O）</td>
+        <td class="en">• Kelly likes the song <strong>that I sang to her yesterday</strong>.（缺 <code>sang</code> 的受詞）<br>• The woman <strong>that is covered by smoke</strong> is a fairy.（缺主詞）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>三、關係副詞（<code>where / when</code>）：不是看到地點就填 where！</h2>
+  <div class="formula-box">
+    <div class="line">① 關代（which / that）＋ 不完整句（缺主詞 S 或受詞 O）</div>
+    <div class="line">② 關係副詞（where / when）＝ 介系詞 ＋ which ＋ 完整句（不缺 S 也不缺 O！）</div>
+  </div>
+  <table>
+    <thead>
+      <tr><th style="width:24%">類型</th><th style="width:38%">例句（注意畫底線處完不完整！）</th><th style="width:38%">為什麼這樣選？</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>地點＋不完整句</strong></td>
+        <td class="en">That is a park <strong>(which / that)</strong> <u>we just visited</u>.</td>
+        <td><code>visit</code> 後缺受詞 → 用關代 <strong>which / that / X</strong>（不可用 <code>where</code>！）。</td>
+      </tr>
+      <tr>
+        <td><strong>地點＋完整句</strong></td>
+        <td class="en">This is the house <strong>where (= in which)</strong> <u>Kelly used to live</u>.</td>
+        <td><code>live</code> 是不及物動詞，句子已完整（原本有 <code>in the house</code>）→ 用 <strong>where</strong>！</td>
+      </tr>
+      <tr>
+        <td><strong>時間＋完整句</strong></td>
+        <td class="en">I still remember the day <strong>when (= on which)</strong> <u>we first met</u>.</td>
+        <td><code>we first met</code> 是完整句（原本有 <code>on the day</code>）→ 用 <strong>when</strong>！</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="trap-box">
+    <strong>介系詞絕不可漏掉！</strong><br>
+    <span class="wrong">We are the fans the star player said sorry.</span> → <span class="right">We are the fans (whom) the star player said sorry <u>to</u>.</span><br>
+    <span class="wrong">The sofa which Amy is sitting is comfortable.</span> → <span class="right">The sofa which Amy is sitting <u>on</u> is comfortable.</span>
+  </div>
+
+  <footer>
+    <span>國中英文會考複習｜Chapter Six 文法重點講義（獨立自足版）</span>
+    <span>第 1 頁／共 3 頁</span>
+  </footer>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <header>
+    <div>
+      <h1>Chapter Six 文法重點講義</h1>
+      <div class="meta">複合關代 what・常見會考 6 大地雷</div>
+    </div>
+    <div class="meta">重點比較與實戰解題技巧</div>
+  </header>
+
+  <h2>四、複合關係代名詞 <code>what</code> 的用法</h2>
+  <div class="formula-box">
+    <div class="line">公式：what ＋ 不完整子句 ＝ the thing(s) ＋ that / which ＋ 不完整子句（……的事／話／東西）</div>
+    <div class="line">鐵律：what 前面絕對不能再放先行詞！（已經把 the thing 吞在裡面了）</div>
+  </div>
+  <table>
+    <thead>
+      <tr><th style="width:48%">英文例句</th><th style="width:52%">中文翻譯與拆解</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="en"><strong>What</strong> you said really inspired me.</td>
+        <td>你說的話真的激勵了我。（＝ <code>The thing that</code> you said...）</td>
+      </tr>
+      <tr>
+        <td class="en"><strong>What</strong> you want is not <strong>what</strong> you need.</td>
+        <td>你想要的不是你需要的。（<code>what</code> 子句當主詞視為單數 → <code>is</code>）</td>
+      </tr>
+      <tr>
+        <td class="en"><strong>What</strong> we are looking for is a reliable solution.</td>
+        <td>我們正在尋找的是一個可靠的解決方案。</td>
+      </tr>
+      <tr>
+        <td class="en">I thought he was singing the song <strong>which / that</strong> I knew.</td>
+        <td>前面有先行詞 <code>the song</code>，所以 <span class="wrong">不可用 what</span>！只能用 <code>which / that / X</code>。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>五、常見易混淆對照表（3 秒快查）</h2>
+  <table>
+    <thead>
+      <tr><th style="width:24%">易混組合</th><th style="width:38%">正確寫法 A</th><th style="width:38%">錯誤陷阱／寫法 B</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>who / whom vs which</strong></td>
+        <td>人：<code>who / whom / that</code><br>例：the girl <code>whom</code> I met</td>
+        <td>物才用 <code>which</code>！<br><span class="wrong">the movie whom I watched</span> → <code>which</code></td>
+      </tr>
+      <tr>
+        <td><strong>where vs which</strong></td>
+        <td>完整句：the school <code>where</code> I studied</td>
+        <td>句子若有 <code>in</code>：the school <code>which</code> I studied <strong>in</strong>（<strong>不可重複</strong>寫 where ... in！）</td>
+      </tr>
+      <tr>
+        <td><strong>what vs the thing that</strong></td>
+        <td><code>what</code> you need＝<code>the thing that</code> you need</td>
+        <td><span class="wrong">the thing what you need</span>（重複了先行詞！）</td>
+      </tr>
+      <tr>
+        <td><strong>逗點後</strong></td>
+        <td>My mother<strong>, whom</strong> you met, is a teacher.</td>
+        <td><span class="wrong">My mother, that you met</span>（逗點後不可用 <code>that</code>，也不可省略！）</td>
+      </tr>
+      <tr>
+        <td><strong>受格重複代名詞</strong></td>
+        <td>the movie <code>I saw</code> last night</td>
+        <td><span class="wrong">the movie I saw <u>it</u></span>（受詞已被關代吃掉，絕不能再寫 <code>it/them/him</code>！）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>六、常見會考 6 大地雷（含真實錯題診斷）</h2>
+  <div class="trap-box">
+    <ol style="font-size:8.4pt;">
+      <li><strong>句尾多出重複代名詞（最常見！）：</strong><span class="wrong">the large signs that you'll find them</span> → <span class="right">the large signs that you'll find</span>（關代就是受詞，不能再多寫 <code>them / it / him</code>！）。</li>
+      <li><strong>漏掉句尾介系詞：</strong><span class="wrong">the movie he is famous</span> → <span class="right">the movie he is famous <u>for</u></span>（<code>be famous for</code> 的 <code>for</code> 不能吃掉！）。</li>
+      <li><strong>先行詞是人卻誤用 <code>which</code> / 是物誤用 <code>whom</code>：</strong><span class="wrong">The movie whom I watched</span> → <span class="right">The movie which I watched</span>。</li>
+      <li><strong><code>where</code> 與句尾介系詞重複：</strong><code>the school <strong>where</strong> I studied</code> ＝ <code>the school <strong>(which)</strong> I studied <strong>in</strong></code>，絕不能寫 <code>where I studied in</code>！</li>
+      <li><strong><code>what</code> 子句前多放先行詞：</strong><span class="wrong">the song what I knew</span> → <span class="right">the song (which/that) I knew</span> 或 <code>what I knew</code>。</li>
+      <li><strong>整件事當先行詞（逗點 + <code>which</code>）：</strong><code>He was late again<strong>, which</strong> made his boss angry.</code>（代表「他又遲到這件事」，<strong>不能用 <code>that</code></strong>！）。</li>
+    </ol>
+  </div>
+
+  <div class="tip-box">
+    <strong>合併兩句萬用檢查口訣：</strong>合併後一定要讀一遍確認——① <strong>相同字有沒有刪掉</strong>（不能留 <code>it / him / them</code>）？② <strong>介系詞有沒有留著</strong>（<code>to / on / with / for / at</code>）？③ <strong>主句動詞有沒有在</strong>（單複數看真正主詞）？
+  </div>
+
+  <footer>
+    <span>國中英文會考複習｜Chapter Six 文法重點講義（獨立自足版）</span>
+    <span>第 2 頁／共 3 頁</span>
+  </footer>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <header>
+    <div>
+      <h1>Chapter Six 隨堂演練與解答</h1>
+      <div class="meta">10 題會考基礎題型｜檢核學習盲點</div>
+    </div>
+    <div class="meta">作答後請對照下方解析</div>
+  </header>
+
+  <h2>七、隨堂演練（1–10 題）</h2>
+
+  <div class="quiz-item">
+    <div class="quiz-q">1. The actor ______ Kelly is chatting with ______ from the USA.</div>
+    <div class="quiz-opts">(A) X ; comes　　(B) that ; are　　(C) who ; come　　(D) X ; are</div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">2. The movie ______ I watched last Sunday is dull. I even fell asleep.</div>
+    <div class="quiz-opts">(A) who　　(B) whom　　(C) which　　(D) what</div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">3. That is a park ______ we just visited yesterday afternoon.</div>
+    <div class="quiz-opts">(A) where　　(B) which　　(C) when　　(D) what</div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">4. This was the elementary school ______ I studied for six years.</div>
+    <div class="quiz-opts">(A) which　　(B) what　　(C) where　　(D) who</div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">5. Actor David Piper became tired of talking about the movie ______.</div>
+    <div class="quiz-opts">(A) he is famous　　(B) that is famous for　　(C) that he is famous　　(D) he is famous for</div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">6. Do you know ______ makes me happy?</div>
+    <div class="quiz-opts">(A) that　　(B) which　　(C) what　　(D) X</div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">7. A good example is the large signs ______ around the store.</div>
+    <div class="quiz-opts">(A) that you'll find　　(B) that you'll find them　　(C) who you'll find　　(D) you'll find it</div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">8. The pants I bought for my son last night ______ too short.</div>
+    <div class="quiz-opts">(A) is　　(B) was　　(C) be　　(D) were</div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">9. He was late for the meeting again, ______ made his boss very angry.</div>
+    <div class="quiz-opts">(A) that　　(B) what　　(C) who　　(D) which</div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">10. I still remember the day ______ we first met in the bookstore.</div>
+    <div class="quiz-opts">(A) which　　(B) what　　(C) whose　　(D) when</div>
+  </div>
+
+  <h2 style="margin-top:12px;">八、參考解答與一句話解析</h2>
+  <table class="ans-table">
+    <thead>
+      <tr><th style="width:7%">題號</th><th style="width:8%">答案</th><th style="width:85%">核心解析</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1</strong></td><td><strong>(A)</strong></td><td>受格關代可省略（X）；主詞是單數 <code>The actor</code>，動詞用單數 <code>comes</code>。</td></tr>
+      <tr><td><strong>2</strong></td><td><strong>(C)</strong></td><td>先行詞是「物」（<code>The movie</code>），用 <code>which</code>（不可用指人的 <code>whom</code>）。</td></tr>
+      <tr><td><strong>3</strong></td><td><strong>(B)</strong></td><td><code>visited</code> 後面缺受詞（不完整句），所以選關代 <code>which</code>，不可用 <code>where</code>。</td></tr>
+      <tr><td><strong>4</strong></td><td><strong>(C)</strong></td><td><code>I studied for six years</code> 是完整句且句尾沒有 <code>in</code>，用關係副詞 <code>where</code>。</td></tr>
+      <tr><td><strong>5</strong></td><td><strong>(D)</strong></td><td>受格關代可省，但 <code>be famous for</code> 的介系詞 <code>for</code> <strong>絕不能刪</strong>！</td></tr>
+      <tr><td><strong>6</strong></td><td><strong>(C)</strong></td><td>前面沒有先行詞，表「讓我開心的事」→ 複合關代 <code>what</code>（＝ <code>the thing that</code>）。</td></tr>
+      <tr><td><strong>7</strong></td><td><strong>(A)</strong></td><td>受格關代已經代表 <code>signs</code>，後面<strong>不能再多寫</strong> <code>them / it</code>。</td></tr>
+      <tr><td><strong>8</strong></td><td><strong>(D)</strong></td><td>主詞是複數名詞 <code>The pants</code>（加上過去時間 <code>last night</code>）→ <code>were</code>。</td></tr>
+      <tr><td><strong>9</strong></td><td><strong>(D)</strong></td><td>逗點後代表前面整件事，絕不能用 <code>that</code>，只能用 <code>which</code>。</td></tr>
+      <tr><td><strong>10</strong></td><td><strong>(D)</strong></td><td>先行詞是時間（<code>the day</code>），且後面 <code>we first met</code> 為完整句 → <code>when</code>。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip-box" style="margin-top:9px;">
+    <strong>自我檢核標準：</strong>答對 <strong>8–10 題</strong> 代表觀念穩固；<strong>5–7 題</strong> 請重看第 2 頁「六、常見會考 6 大地雷」；建議先用 <code>Ch6_04_文法5分鐘檢核.html</code> 暖身補弱點，再用 <code>Ch6_05_文法測驗.html</code> 做聽讀驗收。
+  </div>
+
+  <footer>
+    <span>國中英文會考複習｜Chapter Six 文法重點講義（獨立自足版）</span>
+    <span>第 3 頁／共 3 頁</span>
+  </footer>
+</div>
+
+</body>
+</html>
