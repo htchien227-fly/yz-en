@@ -190,6 +190,8 @@
     color: #0f172a;
   }
   .ch-link.done { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
+  .ch-link.warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+  .ch-link.low { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
   .ch-link:hover { border-color: var(--primary); color: var(--primary); }
   table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
   th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 7px; text-align: left; }
@@ -342,7 +344,7 @@
   <!-- CHAPTER NAV -->
   <div class="card">
     <div class="section-title">
-      <span>📚 章節進度與快速入口（綠燈＝已完成過）</span>
+      <span>📚 章節進度與快速入口（✅ ≥90%｜🟡 ≥75%｜🔴 &lt;75%）</span>
       <div class="pill-filter" id="playerFilter"></div>
     </div>
     <div class="ch-grid" id="chapterGrid"></div>
@@ -675,8 +677,17 @@ function renderAll() {
     const div = document.createElement("div");
     div.className = "ch-card";
     const linksHtml = ch.items.map(it => {
-      const done = it.type && it.type !== "web" && recs.some(r => r.chapter === ch.id && r.quizType === it.type);
-      return `<a class="ch-link ${done ? "done" : ""}" href="${it.href}">${done ? "✅ " : ""}${it.label}</a>`;
+      if (!it.type || it.type === "web") {
+        return `<a class="ch-link" href="${it.href}">${it.label}</a>`;
+      }
+      const matched = recs.filter(r => r.chapter === ch.id && r.quizType === it.type);
+      if (matched.length === 0) {
+        return `<a class="ch-link" href="${it.href}">${it.label}</a>`;
+      }
+      const bestPct = Math.max(...matched.map(r => Number(r.pct || 0)));
+      const cls = bestPct >= 90 ? "done" : bestPct >= 75 ? "warn" : "low";
+      const icon = bestPct >= 90 ? "✅ " : bestPct >= 75 ? "🟡 " : "🔴 ";
+      return `<a class="ch-link ${cls}" href="${it.href}" title="最高分 ${bestPct}%">${icon}${it.label}</a>`;
     }).join("");
     div.innerHTML = `<div class="ch-title">${ch.title}</div><div class="ch-links">${linksHtml}</div>`;
     chGrid.appendChild(div);

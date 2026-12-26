@@ -122,10 +122,31 @@ function updateLockUI() {
 }
 requireListenCheck.addEventListener("change", updateLockUI);
 
+function yzShuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function yzShuffleItemOptions(item){
+  const labels = ["(A) ","(B) ","(C) ","(D) "];
+  const entries = item.opts.map((txt, idx) => ({
+    raw: txt.replace(/^\([A-D]\)\s*/, ""),
+    isAns: idx === item.ans
+  }));
+  const shuffled = yzShuffle(entries);
+  const newOpts = shuffled.map((e, i) => labels[i] + e.raw);
+  const newAns = shuffled.findIndex(e => e.isAns);
+  return Object.assign({}, item, { opts: newOpts, ans: newAns });
+}
+let activeQuestions = QUESTIONS.slice();
 function renderAll() {
+  activeQuestions = yzShuffle(QUESTIONS).map(yzShuffleItemOptions);
   stopSpeak(); answered = 0; score = 0; updateHeader();
   finalMsg.textContent = "完成 10 題後會顯示總評語。"; quizContainer.innerHTML = "";
-  QUESTIONS.forEach((item, qi) => {
+  activeQuestions.forEach((item, qi) => {
     const card = document.createElement("div"); card.className = "q-card";
     const full = buildFull(item);
     card.innerHTML = `<span class="q-num">第 ${qi + 1} 題</span><div class="q-text">${item.q}</div><div class="q-audio-bar"><button class="audio-btn play-q" type="button">🔊 聽題目句</button><span class="lock-status"></span></div><div class="hint-box"><strong>💡 ${item.hint}</strong></div><div class="opts"></div><div class="exp"></div>`;

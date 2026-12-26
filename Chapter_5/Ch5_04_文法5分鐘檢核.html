@@ -433,7 +433,27 @@ const ITEMS = [
   }
 ];
 
-let userAns = new Array(ITEMS.length).fill(null);
+function yzShuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function yzShuffleItemOptions(item){
+  const labels = ["(A) ","(B) ","(C) ","(D) "];
+  const entries = item.opts.map((txt, idx) => ({
+    raw: txt.replace(/^\([A-D]\)\s*/, ""),
+    isAns: idx === item.ans
+  }));
+  const shuffled = yzShuffle(entries);
+  const newOpts = shuffled.map((e, i) => labels[i] + e.raw);
+  const newAns = shuffled.findIndex(e => e.isAns);
+  return Object.assign({}, item, { opts: newOpts, ans: newAns });
+}
+let activeItems = ITEMS.slice();
+let userAns = new Array(activeItems.length).fill(null);
 let wrongIndices = [];
 let drillQueue = [];
 let drillPos = 0;
@@ -494,14 +514,15 @@ function updateTimerText() {
 }
 
 function renderQuiz() {
-  userAns = new Array(ITEMS.length).fill(null);
+  activeItems = yzShuffle(ITEMS).map(it => { const s = yzShuffleItemOptions(it); if (s.variant) s.variant = yzShuffleItemOptions(s.variant); return s; });
+  userAns = new Array(activeItems.length).fill(null);
   questionsList.innerHTML = "";
   quizSection.classList.remove("hidden");
   reviewSection.classList.add("hidden");
   drillSection.classList.add("hidden");
   document.getElementById("unansweredNote").textContent = "全部 8 題選完後即可交卷檢討。";
 
-  ITEMS.forEach((item, qi) => {
+  activeItems.forEach((item, qi) => {
     const card = document.createElement("div");
     card.className = "q-card";
     card.innerHTML = `
@@ -550,7 +571,7 @@ function showReview() {
   let right = 0;
   reviewList.innerHTML = "";
 
-  ITEMS.forEach((item, qi) => {
+  activeItems.forEach((item, qi) => {
     const isRight = userAns[qi] === item.ans;
     if (isRight) right++; else wrongIndices.push(qi);
     const full = buildFullSentence(item);
@@ -574,8 +595,8 @@ function showReview() {
   const YZ_SYNC_TOKEN = "yz2026";
   const player = (function(){ try { return localStorage.getItem("yz_en_last_player") || "🗡️ 林克"; } catch(e){ return "🗡️ 林克"; } })();
   const wrongLabels = wrongIndices.map(i => `Q${i + 1}`);
-  fetch(YZ_SYNC_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token: YZ_SYNC_TOKEN, chapter: "Ch5", quizType: "5分鐘檢核", player, correct: right, total: ITEMS.length, pct: Math.round((right / ITEMS.length) * 100), avgSec: null, fastestSec: null, timeMode: "05:00", wrongItems: wrongLabels }) }).catch(() => {});
-  document.getElementById("scoreBig").textContent = `${right} / ${ITEMS.length}`;
+  fetch(YZ_SYNC_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token: YZ_SYNC_TOKEN, chapter: "Ch5", quizType: "5分鐘檢核", player, correct: right, total: activeItems.length, pct: Math.round((right / activeItems.length) * 100), avgSec: null, fastestSec: null, timeMode: "05:00", wrongItems: wrongLabels }) }).catch(() => {});
+  document.getElementById("scoreBig").textContent = `${right} / ${activeItems.length}`;
   const drillBtn = document.getElementById("startDrillBtn");
   if (wrongIndices.length === 0) {
     document.getElementById("scoreSub").textContent = "🎉 太強了！全部答對，這章基礎觀念已經穩固！";
@@ -589,8 +610,8 @@ function showReview() {
 document.getElementById("startDrillBtn").addEventListener("click", () => {
   drillQueue = [];
   wrongIndices.forEach(idx => {
-    drillQueue.push({ stage: 1, item: ITEMS[idx], origIndex: idx });
-    drillQueue.push({ stage: 2, item: ITEMS[idx].variant, origIndex: idx });
+    drillQueue.push({ stage: 1, item: activeItems[idx], origIndex: idx });
+    drillQueue.push({ stage: 2, item: activeItems[idx].variant, origIndex: idx });
   });
   drillPos = 0;
   reviewSection.classList.add("hidden");
