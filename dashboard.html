@@ -246,8 +246,7 @@
         <div class="sub">整合各章單字、5 分鐘檢核、文法測驗、短篇閱讀｜支援 Google 試算表跨裝置同步</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn teal" id="refreshBtn" type="button">🔄 同步最新紀錄</button>
-        <button class="btn outline" id="demoBtn" type="button">👀 載入範例預覽</button>
+        <button class="btn outline" id="refreshBtn" type="button" title="重新同步最新紀錄">↻ 更新</button>
       </div>
     </header>
 
@@ -258,7 +257,7 @@
         <input type="text" id="apiTokenInput" placeholder="通關密語（預設 yz2026）" style="max-width:190px;">
         <button class="btn" id="saveCfgBtn" type="button">儲存並連線</button>
       </div>
-      <div class="status-msg" id="connStatus">目前模式：本機尚未設定雲端網址（可先點「載入範例預覽」查看效果）。</div>
+      <div class="status-msg" id="connStatus">正在準備連線 Google 試算表…</div>
     </details>
   </div>
 
@@ -466,13 +465,8 @@ document.getElementById("saveCfgBtn").addEventListener("click", () => {
 });
 
 document.getElementById("refreshBtn").addEventListener("click", syncFromCloud);
-
-document.getElementById("demoBtn").addEventListener("click", () => {
-  allRecords = [...DEMO_RECORDS];
-  selectedPlayer = "ALL";
-  connStatus.className = "status-msg ok";
-  connStatus.textContent = "👀 目前顯示「範例預覽資料」（不會影響你的試算表）。";
-  renderAll();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && apiUrlInput.value.trim()) syncFromCloud();
 });
 
 document.getElementById("exportBtn").addEventListener("click", () => {
